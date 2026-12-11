@@ -1,0 +1,494 @@
+/*
+ * League.fun design tokens — the ONLY place colors exist.
+ * Dark brand theme is the product's identity: deep purple grounds, acid green accent.
+ * Keep tokens.ts in sync with this file (same values, typed for Expo).
+ */
+:root {
+  /* Surfaces — deep purple grounds */
+  --lf-bg: #100118; /* page ground */
+  --lf-bg-deep: #0a0015; /* modals, lowest layer */
+  --lf-surface: #160426; /* cards, secondary buttons */
+  --lf-surface-raised: #1e003a; /* raised cards, popovers */
+  --lf-surface-bright: #1a0835; /* hover / highlighted surface */
+  --lf-line: rgba(255, 255, 255, 0.1); /* hairline borders */
+  --lf-line-strong: rgba(255, 255, 255, 0.2);
+  --lf-glass: rgba(119, 4, 227, 0.3); /* glass gradient tint */
+
+  /* Text */
+  --lf-text: #ffffff;
+  /* Figma's "Text secondary/disabled" swatch (Colors 1063:1867). The swatch's
+     own caption reads "#FFFFFF; 50%" but the RECTANGLE is painted at 75%, and
+     the rendered paint is what the file draws with: the same frame captions
+     the 20%-opacity card border as "50%" too, and PR #53 established from five
+     league-card nodes that the border really is 20%. Corroborated a second
+     time by the search bar's placeholder (Input 655:568), also 75%. */
+  --lf-text-secondary: rgba(255, 255, 255, 0.75);
+  /* v2-only: Figma names no third text step. Kept because the app genuinely
+     has three levels (label / value / footnote) and 75% is too loud for the
+     third. */
+  --lf-text-muted: rgba(255, 255, 255, 0.56);
+  --lf-text-inverse: #1e003a; /* text on accent fills */
+
+  /* Accent — acid green */
+  --lf-accent: #8de529;
+  --lf-accent-bright: #cfff99;
+  --lf-accent-soft: rgba(141, 229, 41, 0.16);
+  /* The hover glow's colour — a shade darker than --lf-accent.
+     BOTH button families use it, which the node data settles outright:
+     "Primary - Hover" (645:1198) and "Secondary - Hover" (645:1204) carry a
+     byte-identical DROP_SHADOW — same #78d900, same 11.8 blur, same zero
+     offset. Each keeps its own resting FILL (#8de529 and #160426) and adds
+     the glow; neither swaps colour on hover. PR #53 scoped the change to
+     primary only because the two hover nodes could not be fetched at the
+     time, so ghost is now brought in line rather than left as an exception. */
+  --lf-accent-glow: #78d900;
+
+  /* Brand purple (primary actions, glow) */
+  --lf-brand: #7b00ff;
+  --lf-brand-deep: #420382;
+  --lf-brand-soft: rgba(123, 0, 255, 0.16);
+
+  /* Chain logos, from each chain's brand kit, not from Figma. Logo marks
+     only: Solana's purple sits next to --lf-brand and its green next to
+     --lf-accent, so a whole surface in either would read as the app. The
+     Solana stops are separate because an SVG gradient needs colors. */
+  --lf-chain-base: #0052ff;
+  --lf-chain-solana-0: #9945ff;
+  --lf-chain-solana-1: #14f195;
+  /* Violet: the league-type tag, a section tile and the invite-code button.
+     Softer than --lf-brand, so it holds white text at 12px. Source: the CCG
+     leagues mockup (docs/DECISIONS.md, 2026-11-20). */
+  --lf-violet: #7c4ddb;
+  --lf-violet-soft: rgba(124, 77, 219, 0.2);
+  /* The flat panels of the same mockup. A panel is --lf-surface inside a
+     --lf-line hairline. This one is the raised step: the invite-code panel. */
+  --lf-panel-violet: #26104a;
+  /* The league surfaces' ground: --lf-surface, open enough for the backdrop
+     to show through the pane. */
+  --lf-panel-glass: rgba(22, 4, 38, 0.62);
+  /* The page's ambient light. A pane's backdrop filter needs something
+     behind it: on a flat ground a blur shows nothing. Two soft sources, the
+     brand purple from the top left and the accent from the bottom right. */
+  --lf-ambient:
+    radial-gradient(
+      60% 50% at 12% 0%,
+      rgba(123, 0, 255, 0.28) 0%,
+      rgba(123, 0, 255, 0) 100%
+    ),
+    radial-gradient(
+      45% 40% at 95% 85%,
+      rgba(141, 229, 41, 0.1) 0%,
+      rgba(141, 229, 41, 0) 100%
+    ),
+    radial-gradient(
+      50% 45% at 80% 15%,
+      rgba(124, 77, 219, 0.16) 0%,
+      rgba(124, 77, 219, 0) 100%
+    );
+  /* Glows of the CCG surfaces. The hero and a live panel carry a wide soft
+     halo; a number that names money carries a text glow. */
+  --lf-glow-violet: 0 0 48px -8px rgba(123, 0, 255, 0.55);
+  --lf-glow-live: 0 0 40px -12px rgba(141, 229, 41, 0.45);
+  --lf-glow-tile: 0 0 18px -2px rgba(141, 229, 41, 0.55);
+  --lf-text-glow-accent: 0 0 22px rgba(141, 229, 41, 0.5);
+  /* Keeps the hero title legible over its cover art. */
+  --lf-text-shadow-hero: 0 2px 24px rgba(0, 0, 0, 0.55);
+
+  /* Semantic — Figma's SEMANTIC swatches (Colors 1063:1867), each corroborated
+     by the Alert components in the Input section (655:568) which stroke
+     themselves in exactly these three colours.
+
+     `warn` used to be #ffc038 and `danger` #ef4444 — Tailwind's red, which
+     appears nowhere in the design file. #ffc038 IS in the file, but it is the
+     Master rank gradient's endpoint, not the warning colour; the two had been
+     conflated into one token. They are separate colours and are now separate
+     tokens. */
+  --lf-success: #8de529;
+  --lf-warn: #ffbf0d;
+  --lf-danger: #ff1e1e;
+  --lf-danger-soft: rgba(255, 30, 30, 0.16);
+
+  /* Disabled control fills. Figma names both, one per button family:
+     "Disabled button Primary" (#73934F, a desaturated accent) and "Disabled
+     button secondary" (#A3A3A3). The primary one is reused by the design file
+     as the ON-but-disabled toggle knob, which is what confirms it is a real
+     token and not a one-off. */
+  --lf-accent-disabled: #73934f;
+  --lf-button-disabled: #a3a3a3;
+
+  /* Rank tiers — solid representative color + badge gradient */
+  --lf-rank-rookie: #edba7f;
+  --lf-rank-expert: #f4f4f4;
+  --lf-rank-master: #ffc038;
+  --lf-rank-pro: #8bff38;
+
+  /* The five stops each tier's gradient is built from, named one by one. An
+     SVG <stop> needs a colour, not a gradient string, and the tier gem and
+     the badge fill are THE SAME PAINT in Figma — so the gradients below are
+     composed from these rather than repeating the hexes, and the two can
+     never drift apart. */
+  --lf-rank-rookie-0: #6a3a0a;
+  --lf-rank-rookie-1: #7e511e;
+  --lf-rank-rookie-2: #edba7f;
+  --lf-rank-rookie-3: #7c562a;
+  --lf-rank-rookie-4: #6a3a0a;
+
+  --lf-rank-expert-0: #494949;
+  --lf-rank-expert-1: #8c8c8c;
+  --lf-rank-expert-2: #f4f4f4;
+  --lf-rank-expert-3: #818181;
+  --lf-rank-expert-4: #515151;
+
+  --lf-rank-master-0: #ffc038;
+  --lf-rank-master-1: #a67400;
+  --lf-rank-master-2: #fff0a5;
+  --lf-rank-master-3: #a67400;
+  --lf-rank-master-4: #ffc038;
+
+  /* PRO's tier gradient, from Figma's canonical RANK swatch list (Colors
+     1063:1867) — where all four tiers are drawn the same way: a 225deg
+     diagonal with the shared 43.74/50.81/56.21 metallic sheen offsets.
+     PR #53 took Pro's stops from the Tags section's pill STROKE instead
+     (1056:1052), because the Tags subtree could not be read deeply enough at
+     the time to see that the pill's stroke is a DIFFERENT paint from the tier
+     gradient. It is: the stroke's stops live below in --lf-rank-pro-edge-*. */
+  --lf-rank-pro-0: #8bff38;
+  --lf-rank-pro-1: #5ea600;
+  --lf-rank-pro-2: #cbffa5;
+  --lf-rank-pro-3: #5ea600;
+  --lf-rank-pro-4: #8bff38;
+
+  /* The PRO PILL's own two paints, which belong to the tag and not to the
+     tier. Figma's Pro tag (Tags 1049:404) is a 50x24 pill made of three
+     layers: a radial accent FILL, a vertical gradient STROKE, and the word
+     PRO in --lf-text-inverse. */
+  --lf-rank-pro-edge-0: #548b14;
+  --lf-rank-pro-edge-1: #8de529;
+  --lf-rank-pro-edge-2: #c4ff81;
+  --lf-rank-pro-edge-3: #8de529;
+  --lf-rank-pro-edge-4: #548b14;
+
+  --lf-rank-rookie-gradient: linear-gradient(
+    225deg,
+    var(--lf-rank-rookie-0) 0%,
+    var(--lf-rank-rookie-1) 43.74%,
+    var(--lf-rank-rookie-2) 50.81%,
+    var(--lf-rank-rookie-3) 56.21%,
+    var(--lf-rank-rookie-4) 100%
+  );
+  --lf-rank-expert-gradient: linear-gradient(
+    225deg,
+    var(--lf-rank-expert-0) 0%,
+    var(--lf-rank-expert-1) 43.74%,
+    var(--lf-rank-expert-2) 50.81%,
+    var(--lf-rank-expert-3) 56.21%,
+    var(--lf-rank-expert-4) 100%
+  );
+  --lf-rank-master-gradient: linear-gradient(
+    225deg,
+    var(--lf-rank-master-0) 0%,
+    var(--lf-rank-master-1) 43.74%,
+    var(--lf-rank-master-2) 50.81%,
+    var(--lf-rank-master-3) 56.21%,
+    var(--lf-rank-master-4) 100%
+  );
+  /* Pro's TIER gradient is built exactly like its three siblings — same axis,
+     same sheen offsets. Only the colours differ. */
+  --lf-rank-pro-gradient: linear-gradient(
+    225deg,
+    var(--lf-rank-pro-0) 0%,
+    var(--lf-rank-pro-1) 43.74%,
+    var(--lf-rank-pro-2) 50.81%,
+    var(--lf-rank-pro-3) 56.21%,
+    var(--lf-rank-pro-4) 100%
+  );
+
+  /* The Pro pill's gradient EDGE ("Rectangle 86 (Stroke)", 1056:1052). Figma's
+     handles are (0.5,-0.0417)->(0.5,1): vertical, with a 4.17% lead-in above
+     the top edge. On the 24px-tall pill that lead-in is 1.0px, so every stop
+     lands within a pixel of where plain `180deg` puts it — below the
+     resolution of the thing being painted, which is a 2px ring. 180deg it
+     stays; the number is recorded here so nobody has to re-derive it. */
+  --lf-rank-pro-edge-gradient: linear-gradient(
+    180deg,
+    var(--lf-rank-pro-edge-0) 0%,
+    var(--lf-rank-pro-edge-1) 41.83%,
+    var(--lf-rank-pro-edge-2) 52.4%,
+    var(--lf-rank-pro-edge-3) 61.06%,
+    var(--lf-rank-pro-edge-4) 100%
+  );
+
+  /* The Pro pill's FILL. Figma's Pro tag is not see-through: inside the
+     gradient ring sits a radial accent wash (Rectangle 85, stops 15%/80%)
+     under a black inner shadow, with the PRO wordmark painted
+     --lf-text-inverse on top. PR #53 read the ring but not the fill — the
+     subtree was one level too deep — and inferred an unfilled pill with a
+     green label. Both halves of that inference are corrected here by the
+     same deeper node data. */
+  /* The inner shadow Figma darkens the Pro pill's fill with (INNER_SHADOW,
+     black at 50%, offset 0, blur 12). It is what stops the accent wash
+     reading as a flat sticker: the pill's own edges roll off into shadow.
+     Paired with the glow below in one `shadow-badge-pro`, because both are
+     box-shadow and a second utility would overwrite the first. */
+  --lf-rank-pro-inner: inset 0 0 12px rgba(0, 0, 0, 0.5);
+  --lf-rank-pro-fill: radial-gradient(
+    68.55% 200.29% at 52.37% -26%,
+    var(--lf-accent-bright) 15%,
+    var(--lf-accent) 80%
+  );
+
+  /* Rank tier GEM — Figma's 24x24 tier icon (Tags 1049:404) is one rotated
+     square filled with the tier gradient above, darkened by a single black
+     INNER_SHADOW (offset 0, blur radius 7.2, spread 1). There are no separate
+     facet colours: the bevel IS the inner shadow. The shade is pure black for
+     every tier, which is why one token covers all four; the blur and spread
+     are SVG filter geometry, not colour, so they live in the component. */
+  --lf-rank-gem-shade: #000000;
+
+  /* Glass surfaces — Figma-exact. The card variant lights from ABOVE the
+     panel (-17.67%), the modal variant from below (100%); that difference is
+     deliberate and visible. The legacy repo had the modal one copy-pasted
+     into profileModalGlass.ts and the card one in CSS — here all three are
+     tokens, defined once. */
+  --lf-glass-card: radial-gradient(
+    62.94% 77% at 50% -17.67%,
+    rgba(119, 4, 227, 0.3) 0%,
+    rgba(24, 17, 33, 0.3) 74.39%
+  );
+  --lf-glass-modal: radial-gradient(
+    75.73% 92.64% at 50% 100%,
+    rgba(119, 4, 227, 0.3) 0%,
+    rgba(24, 17, 33, 0.3) 74.39%
+  );
+  /* The bottom-lit glass's own edge — Figma's "Hedaer" node (713:592, its own
+     layer name — [sic], not a typo here) and legacy's header both pair the
+     wash above with a hairline in the SAME hue, at full paint opacity rather
+     than the wash's 30% (i.e. the wash's first stop, rgba(119, 4, 227, 0.3),
+     turned fully opaque). Its own token because every other surface edge in
+     this file is the 10% --lf-line
+     hairline, and this one is deliberately not that. */
+  --lf-glass-modal-edge: #7704e3;
+  /* The THIRD glass: Figma's generic content card ("Card layout" 905:910,
+     "Notification - To view" 905:1486 — byte-identical fills). A darker
+     #5801aa purple than the two above, lit from just off the top edge, with
+     the first stop held back to 5.41%. Same 0.3 paint opacity convention:
+     Figma stores opaque hex plus a paint opacity, we fold it into the rgba. */
+  --lf-glass-card-deep: radial-gradient(
+    45.97% 72.46% at 50% -2.69%,
+    rgba(88, 1, 170, 0.3) 5.41%,
+    rgba(24, 17, 33, 0.3) 74.39%
+  );
+  /* The FOURTH glass, and the answer to PR #53's deferred question about
+     "Rank card - Next" (which shares glass-card-deep's stops but uses a
+     different ellipse at 0.6 opacity): a variant IS warranted, because Figma
+     names it independently. The canonical Colors frame lists it as the swatch
+     "Card selected" — same #5801aa purple, same 5.41%/74.39% stop positions
+     as --lf-glass-card-deep, but double the paint opacity and lit from BELOW
+     the panel (centre y=121.88%) instead of just above it. A selected card
+     glows up from its base; an unselected one is lit from the top. */
+  --lf-glass-card-selected: radial-gradient(
+    84.18% 132.67% at 50% 121.88%,
+    rgba(88, 1, 170, 0.6) 5.41%,
+    rgba(24, 17, 33, 0.6) 74.39%
+  );
+  --lf-glass-blur: 18px;
+  --lf-glass-inset-hairline: 0 0 1px 0.5px rgba(255, 255, 255, 0.5) inset;
+
+  /* Liquid glass (owner, 2026-09-11, docs/DECISIONS.md). A panel reads as a
+     pane over the page, not a tinted box: the Figma wash above stays, and
+     three things join it. A specular sheen crosses the pane from the top
+     left. The top edge catches light and the pane throws a soft drop. The
+     backdrop is blurred AND saturated, so what shows through comes back
+     richer rather than greyer. `theme.css` composes the sheen over each
+     wash; no component picks these apart. */
+  --lf-glass-liquid-sheen: linear-gradient(
+    118deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.035) 30%,
+    rgba(255, 255, 255, 0) 55%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  /* The lit edge, four inset hairlines. Separate from the drop below
+     because a pane nested inside a clipped parent takes the edge and not the
+     drop: a parent's `overflow: hidden` clips a child's box-shadow, so the
+     drop would paint nothing there. `theme.css` composes the pair. */
+  --lf-glass-liquid-edge:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.05),
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.08),
+    inset -1px 0 0 0 rgba(255, 255, 255, 0.05);
+  /* The soft drop that lifts a pane off the page. */
+  --lf-glass-liquid-drop: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+  --lf-glass-saturate: 1.6;
+  /* The shell tint: the app bar, the tab bar, a popover, a sticky toolbar.
+     --lf-bg-deep at 0.72, dark enough to hold text over a photo, open
+     enough to show the page moving underneath. */
+  --lf-glass-shell: linear-gradient(
+    rgba(10, 0, 21, 0.72),
+    rgba(10, 0, 21, 0.72)
+  );
+
+  /* The football pitch behind a league's team formation — a SIXTH glass, and
+     the only one that is not a translucent wash. Legacy's ManageLeagueModal
+     paints the field surface with the same ellipse as --lf-glass-modal
+     (75.73% 92.64% at 50% 100%, stops at 0%/74.39%) but with near-opaque
+     purples instead of 0.3 paint: the pitch has to READ as ground the coins
+     stand on, and a 30%-opacity wash over a glass card just muddies the card.
+     Its line markings live in apps/web/public/pitch.svg. */
+  --lf-pitch-surface: radial-gradient(
+    75.73% 92.64% at 50% 100%,
+    rgba(44, 10, 92, 0.85) 0%,
+    rgba(16, 6, 33, 0.95) 74.39%
+  );
+
+  /* PODIUM — the leaderboard's top-three cards, and the only place in the
+     product with a gold/silver/bronze ground. They are a FIFTH glass, built
+     the same way as the four above (a radial wash at 0.3 paint opacity over
+     the same #181121 base) but tinted per place: the leader's ellipse is
+     lit from the card's own top edge (50% 0%) and is both wider and taller
+     than the two beside it, which is what makes first place glow rather
+     than merely sit in the middle. Silver and bronze reuse glass-card's
+     exact ellipse (62.94% 77% at 50% -17.67%) so the only thing that
+     differs between the three is the tint and the leader's emphasis.
+
+     Values are the deployed v1 board's (src/pages/Leaderboard.tsx,
+     PODIUM_STYLE) — that page IS the production design this matches. */
+  --lf-podium-gold: radial-gradient(
+    75.41% 92.25% at 50% 0%,
+    rgba(255, 205, 3, 0.3) 0%,
+    rgba(91, 64, 20, 0.3) 71.57%
+  );
+  --lf-podium-silver: radial-gradient(
+    62.94% 77% at 50% -17.67%,
+    rgba(197, 197, 197, 0.3) 0%,
+    rgba(83, 83, 83, 0.3) 74.39%
+  );
+  --lf-podium-bronze: radial-gradient(
+    62.94% 77% at 50% -17.67%,
+    rgba(131, 48, 0, 0.3) 0%,
+    rgba(53, 29, 3, 0.3) 74.39%
+  );
+
+  /* League card shell — the signature component's ground and border. Figma
+     draws ONE border for every league card state (Active 851:585, Joined
+     851:621, Custom 851:799, Available soon 851:835, Completed 851:740): a
+     1px white hairline at 20% opacity. There is no purple 2px variant; a
+     completed league differs only by gaining the accent glow. */
+  --lf-card-bg: rgba(0, 0, 0, 0.4);
+  --lf-card-border: rgba(255, 255, 255, 0.2);
+
+  /* Secondary/ghost button edge. Figma's "Secondary - Default" (554:356)
+     strokes fully opaque white, NOT the 10% --lf-line hairline every other
+     surface uses — the button has to read as an outlined control. Its own
+     token so --lf-line stays at 10% for everything else. */
+  --lf-button-border: #ffffff;
+
+  /* Neutral STATUS TAG surface — Figma's "League Status - Joined" pill (Tags
+     1049:404). A status chip is not a flat panel: it is a small radial lit
+     from above the pill, which is what makes it read as sitting ON the card
+     rather than punched into it. This is the answer to PR #53's deferred
+     question (f) — a neutral chip painted --lf-surface-bright (#1a0835, a
+     FLAT fill darker than the glass card's own lit top edge) reads as sunken
+     against the new glass Card. Figma never paints a chip flat. */
+  --lf-tag-neutral: radial-gradient(
+    46.58% 205% at 51.75% -66.67%,
+    #5801aa 0%,
+    #100118 100%
+  );
+  --lf-tag-neutral-border: #403446;
+
+  /* Form FIELDS. Figma's five Input states (Input 655:568) agree on
+     everything but the edge: a --lf-surface box, 10px radius, 20px of
+     horizontal padding, 50px tall, 16px/400 text. The border is the state:
+     0.5px white-50% at rest, 1px solid white once focused or filled, and the
+     semantic colour when the field has a verdict. The same box and the same
+     rest/active pair paint the search bar, which is why these are field
+     tokens rather than input tokens.
+
+     The ground is --lf-surface itself, aliased rather than repeated: Figma
+     paints the field box in the same #160426 as a secondary button, and two
+     literals that must stay equal are two chances to drift (invariant 6).
+     The alias earns its keep as a SEMANTIC name — a field that later wants
+     its own ground changes here and nowhere else. */
+  --lf-field-bg: var(--lf-surface);
+  --lf-field-border: rgba(255, 255, 255, 0.5);
+  --lf-field-border-active: #ffffff;
+
+  /* Effects */
+  --lf-glow: 0 0 6.6px 0 rgba(123, 0, 255, 1);
+  --lf-glow-accent: 0 0 30px 0 rgba(141, 229, 41, 0.6);
+  /* Button hover. Figma keeps the fill and adds this glow (DROP_SHADOW,
+     offset 0, blur 11.8) instead of swapping the background colour. */
+  --lf-glow-hover: 0 0 11.8px 0 var(--lf-accent-glow);
+
+  /* Radii — the legacy scale (12/16/20/22px; buttons are 100px pills).
+     These are the values the Privy modal is themed with too, so the wallet
+     sheet and the app agree. */
+  --lf-radius-xs: 10px; /* form fields — Figma's Input/Select box */
+  --lf-radius-sm: 12px;
+  --lf-radius-md: 16px;
+  --lf-radius-lg: 20px;
+  --lf-radius-xl: 22px;
+  --lf-radius-full: 9999px;
+
+  /* Spacing scale (px values as rem) */
+  --lf-space-unit: 0.25rem; /* 4px base — Tailwind multiplier */
+  --lf-space-1: 0.25rem;
+  --lf-space-2: 0.5rem;
+  --lf-space-3: 0.75rem;
+  --lf-space-4: 1rem;
+  --lf-space-6: 1.5rem;
+  --lf-space-8: 2rem;
+  --lf-space-12: 3rem;
+  --lf-space-16: 4rem;
+
+  /* Type scale.
+     Figma's named styles (Font 557:392) use exactly seven sizes:
+     12 / 14 / 16 / 20 / 24 / 40 / 64. Six of them already had a token; 64px
+     (Figma's "WELCOME PAGE TITLE" and "Data Output 1") had none, and is added
+     here as --lf-text-5xl.
+
+     Two steps in this ramp map to NOTHING Figma names, and are kept as
+     v2-only on purpose rather than deleted:
+       --lf-text-lg  (18px) — sits between Figma's 16 and 20. Title's `panel`
+                              and `card` levels use it, and every league-card
+                              heading in the app is one of those.
+       --lf-text-3xl (32px) — sits between Figma's 24 and 40.
+     Both are listed as deviations in the PR body. Nothing new should reach
+     for them; a new heading picks a size Figma names. */
+  --lf-text-xs: 0.75rem; /* 12px — Body 4 */
+  --lf-text-sm: 0.875rem; /* 14px — Body 3 */
+  --lf-text-base: 1rem; /* 16px — Body 2, CTA Small */
+  --lf-text-lg: 1.125rem; /* 18px — v2 only */
+  --lf-text-xl: 1.25rem; /* 20px — Body 1, CTA, H3 Card title */
+  --lf-text-2xl: 1.5rem; /* 24px — Subtitle 1, H2 Title */
+  --lf-text-3xl: 2rem; /* 32px — v2 only */
+  --lf-text-4xl: 2.5rem; /* 40px — H1 Main title, Data Output 2 */
+  --lf-text-5xl: 4rem; /* 64px — Welcome page title, Data Output 1 */
+
+  /* Line heights. Every named style in Figma resolves to one of exactly two
+     ratios, one per face: Unbounded titles are set at 1.24 (64/79.36,
+     40/49.6, 24/29.76, 20/24.8) and every Space Grotesk style at 1.276
+     (20/25.52, 16/20.416, 14/17.864, 12/15.312). Neither had a token, so
+     headings were being set `leading-none` — tighter than the file anywhere. */
+  --lf-leading-display: 1.24;
+  /* DECLARED BUT NOT YET APPLIED, deliberately. `--lf-leading-display` has a
+     consumer (Title). This one's correct consumer is `body` in apps/web's
+     index.css, and setting it there moves EVERY line of body copy in both
+     apps from the browser/Tailwind default (~1.5) to 1.276 — a tightening
+     of roughly 4px per line at 16px, on every screen at once. That is a
+     legitimate change and Figma's own number, but it is a whole-app reflow
+     that deserves its own pass with its own screenshots, not a footnote in
+     a token PR. Recorded here so the value is not re-derived, and so the
+     next reader knows the gap is a decision rather than an oversight. */
+  --lf-leading-body: 1.276;
+
+  /* Fonts — taken from the legacy app (frontend/tailwind.css + 44 inline
+     usages). Space Grotesk is the UI/body face and is set on html/body there;
+     Unbounded is the display face for every heading, title and card name.
+     Getting these backwards is the single biggest visual divergence, so the
+     fallback chains name Space Grotesk before system-ui: if Unbounded fails
+     to load, headings degrade to the brand's own UI face, not to Helvetica. */
+  --lf-font-body: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --lf-font-display: "Unbounded", "Space Grotesk", system-ui, sans-serif;
+}

@@ -1,0 +1,21 @@
+{
+  "name": "@leaguefun/docs",
+  "version": "0.0.1",
+  "private": true,
+  "license": "BUSL-1.1",
+  "type": "module",
+  "scripts": {
+    "dev": "vitepress dev .",
+    "build": "vitepress build .",
+    "check": "tsc --noEmit && biome check . && vitepress build .",
+    "test": "vitepress build ."
+  },
+  "dependencies": {
+    "@leaguefun/tokens": "workspace:*",
+    "@sentry/browser": "^11.9.0"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3",
+    "vitepress": "^1.6.4"
+  }
+}

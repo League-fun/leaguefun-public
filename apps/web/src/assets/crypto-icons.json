@@ -1,0 +1,990 @@
+{
+  "BTC": {
+    "id": "bitcoin",
+    "image": "/crypto-icons/bitcoin.webp"
+  },
+  "ETH": {
+    "id": "ethereum",
+    "image": "/crypto-icons/ethereum.webp"
+  },
+  "BNB": {
+    "id": "binancecoin",
+    "image": "/crypto-icons/binancecoin.webp"
+  },
+  "XRP": {
+    "id": "ripple",
+    "image": "/crypto-icons/ripple.webp"
+  },
+  "USDC": {
+    "id": "usd-coin",
+    "image": "/crypto-icons/usd-coin.webp"
+  },
+  "SOL": {
+    "id": "solana",
+    "image": "/crypto-icons/solana.webp"
+  },
+  "TRX": {
+    "id": "tron",
+    "image": "/crypto-icons/tron.webp"
+  },
+  "STETH": {
+    "id": "staked-ether",
+    "image": "/crypto-icons/staked-ether.webp"
+  },
+  "DOGE": {
+    "id": "dogecoin",
+    "image": "/crypto-icons/dogecoin.webp"
+  },
+  "FIGR_HELOC": {
+    "id": "figure-heloc",
+    "image": "/crypto-icons/figure-heloc.webp"
+  },
+  "ADA": {
+    "id": "cardano",
+    "image": "/crypto-icons/cardano.webp"
+  },
+  "WSTETH": {
+    "id": "wrapped-steth",
+    "image": "/crypto-icons/wrapped-steth.webp"
+  },
+  "BCH": {
+    "id": "bitcoin-cash",
+    "image": "/crypto-icons/bitcoin-cash.webp"
+  },
+  "WBT": {
+    "id": "whitebit",
+    "image": "/crypto-icons/whitebit.webp"
+  },
+  "WBTC": {
+    "id": "wrapped-bitcoin",
+    "image": "/crypto-icons/wrapped-bitcoin.webp"
+  },
+  "WBETH": {
+    "id": "wrapped-beacon-eth",
+    "image": "/crypto-icons/wrapped-beacon-eth.webp"
+  },
+  "USDS": {
+    "id": "usds",
+    "image": "/crypto-icons/usds.webp"
+  },
+  "WEETH": {
+    "id": "wrapped-eeth",
+    "image": "/crypto-icons/wrapped-eeth.webp"
+  },
+  "XMR": {
+    "id": "monero",
+    "image": "/crypto-icons/monero.webp"
+  },
+  "LINK": {
+    "id": "chainlink",
+    "image": "/crypto-icons/chainlink.webp"
+  },
+  "LEO": {
+    "id": "leo-token",
+    "image": "/crypto-icons/leo-token.webp"
+  },
+  "WETH": {
+    "id": "weth",
+    "image": "/crypto-icons/weth.webp"
+  },
+  "XLM": {
+    "id": "stellar",
+    "image": "/crypto-icons/stellar.webp"
+  },
+  "CBBTC": {
+    "id": "coinbase-wrapped-btc",
+    "image": "/crypto-icons/coinbase-wrapped-btc.webp"
+  },
+  "USDE": {
+    "id": "ethena-usde",
+    "image": "/crypto-icons/ethena-usde.webp"
+  },
+  "ZEC": {
+    "id": "zcash",
+    "image": "/crypto-icons/zcash.webp"
+  },
+  "SUI": {
+    "id": "sui",
+    "image": "/crypto-icons/sui.webp"
+  },
+  "LTC": {
+    "id": "litecoin",
+    "image": "/crypto-icons/litecoin.webp"
+  },
+  "AVAX": {
+    "id": "avalanche-2",
+    "image": "/crypto-icons/avalanche-2.webp"
+  },
+  "HYPE": {
+    "id": "hyperliquid",
+    "image": "/crypto-icons/hyperliquid.webp"
+  },
+  "CC": {
+    "id": "canton-network",
+    "image": "/crypto-icons/canton-network.webp"
+  },
+  "HBAR": {
+    "id": "hedera-hashgraph",
+    "image": "/crypto-icons/hedera-hashgraph.webp"
+  },
+  "SHIB": {
+    "id": "shiba-inu",
+    "image": "/crypto-icons/shiba-inu.webp"
+  },
+  "SUSDS": {
+    "id": "susds",
+    "image": "/crypto-icons/susds.webp"
+  },
+  "WLFI": {
+    "id": "world-liberty-financial",
+    "image": "/crypto-icons/world-liberty-financial.webp"
+  },
+  "DAI": {
+    "id": "dai",
+    "image": "/crypto-icons/dai.webp"
+  },
+  "SUSDE": {
+    "id": "ethena-staked-usde",
+    "image": "/crypto-icons/ethena-staked-usde.webp"
+  },
+  "TON": {
+    "id": "the-open-network",
+    "image": "/crypto-icons/the-open-network.webp"
+  },
+  "PYUSD": {
+    "id": "paypal-usd",
+    "image": "/crypto-icons/paypal-usd.webp"
+  },
+  "CRO": {
+    "id": "crypto-com-chain",
+    "image": "/crypto-icons/crypto-com-chain.webp"
+  },
+  "USD1": {
+    "id": "usd1-wlfi",
+    "image": "/crypto-icons/usd1-wlfi.webp"
+  },
+  "DOT": {
+    "id": "polkadot",
+    "image": "/crypto-icons/polkadot.webp"
+  },
+  "UNI": {
+    "id": "uniswap",
+    "image": "/crypto-icons/uniswap.webp"
+  },
+  "M": {
+    "id": "memecore",
+    "image": "/crypto-icons/memecore.webp"
+  },
+  "MNT": {
+    "id": "mantle",
+    "image": "/crypto-icons/mantle.webp"
+  },
+  "RAIN": {
+    "id": "rain",
+    "image": "/crypto-icons/rain.webp"
+  },
+  "BGB": {
+    "id": "bitget-token",
+    "image": "/crypto-icons/bitget-token.webp"
+  },
+  "XAUT": {
+    "id": "tether-gold",
+    "image": "/crypto-icons/tether-gold.webp"
+  },
+  "AAVE": {
+    "id": "aave",
+    "image": "/crypto-icons/aave.webp"
+  },
+  "TAO": {
+    "id": "bittensor",
+    "image": "/crypto-icons/bittensor.webp"
+  },
+  "OKB": {
+    "id": "okb",
+    "image": "/crypto-icons/okb.webp"
+  },
+  "USDF": {
+    "id": "falcon-finance",
+    "image": "/crypto-icons/falcon-finance.webp"
+  },
+  "PEPE": {
+    "id": "pepe",
+    "image": "/crypto-icons/pepe.webp"
+  },
+  "ICP": {
+    "id": "internet-computer",
+    "image": "/crypto-icons/internet-computer.webp"
+  },
+  "NEAR": {
+    "id": "near",
+    "image": "/crypto-icons/near.webp"
+  },
+  "PAXG": {
+    "id": "pax-gold",
+    "image": "/crypto-icons/pax-gold.webp"
+  },
+  "JITOSOL": {
+    "id": "jito-staked-sol",
+    "image": "/crypto-icons/jito-staked-sol.webp"
+  },
+  "ETC": {
+    "id": "ethereum-classic",
+    "image": "/crypto-icons/ethereum-classic.webp"
+  },
+  "BUIDL": {
+    "id": "blackrock-usd-institutional-digital-liquidity-fund",
+    "image": "/crypto-icons/blackrock-usd-institutional-digital-liquidity-fund.webp"
+  },
+  "ONDO": {
+    "id": "ondo-finance",
+    "image": "/crypto-icons/ondo-finance.webp"
+  },
+  "USYC": {
+    "id": "hashnote-usyc",
+    "image": "/crypto-icons/hashnote-usyc.webp"
+  },
+  "USDG": {
+    "id": "global-dollar",
+    "image": "/crypto-icons/global-dollar.webp"
+  },
+  "HTX": {
+    "id": "htx-dao",
+    "image": "/crypto-icons/htx-dao.webp"
+  },
+  "PI": {
+    "id": "pi-network",
+    "image": "/crypto-icons/pi-network.webp"
+  },
+  "JLP": {
+    "id": "jupiter-perpetuals-liquidity-provider-token",
+    "image": "/crypto-icons/jupiter-perpetuals-liquidity-provider-token.webp"
+  },
+  "PUMP": {
+    "id": "pump-fun",
+    "image": "/crypto-icons/pump-fun.webp"
+  },
+  "ASTER": {
+    "id": "aster-2",
+    "image": "/crypto-icons/aster-2.webp"
+  },
+  "HASH": {
+    "id": "hash-2",
+    "image": "/crypto-icons/hash-2.webp"
+  },
+  "ENA": {
+    "id": "ethena",
+    "image": "/crypto-icons/ethena.webp"
+  },
+  "SKY": {
+    "id": "sky",
+    "image": "/crypto-icons/sky.webp"
+  },
+  "RLUSD": {
+    "id": "ripple-usd",
+    "image": "/crypto-icons/ripple-usd.webp"
+  },
+  "POL": {
+    "id": "polygon-ecosystem-token",
+    "image": "/crypto-icons/polygon-ecosystem-token.webp"
+  },
+  "SYRUPUSDC": {
+    "id": "syrupusdc",
+    "image": "/crypto-icons/syrupusdc.webp"
+  },
+  "KCS": {
+    "id": "kucoin-shares",
+    "image": "/crypto-icons/kucoin-shares.webp"
+  },
+  "BNSOL": {
+    "id": "binance-staked-sol",
+    "image": "/crypto-icons/binance-staked-sol.webp"
+  },
+  "RSETH": {
+    "id": "kelp-dao-restaked-eth",
+    "image": "/crypto-icons/kelp-dao-restaked-eth.webp"
+  },
+  "WLD": {
+    "id": "worldcoin-wld",
+    "image": "/crypto-icons/worldcoin-wld.webp"
+  },
+  "BFUSD": {
+    "id": "bfusd",
+    "image": "/crypto-icons/bfusd.webp"
+  },
+  "WBNB": {
+    "id": "wbnb",
+    "image": "/crypto-icons/wbnb.webp"
+  },
+  "RETH": {
+    "id": "rocket-pool-eth",
+    "image": "/crypto-icons/rocket-pool-eth.webp"
+  },
+  "APT": {
+    "id": "aptos",
+    "image": "/crypto-icons/aptos.webp"
+  },
+  "ATOM": {
+    "id": "cosmos",
+    "image": "/crypto-icons/cosmos.webp"
+  },
+  "QNT": {
+    "id": "quant-network",
+    "image": "/crypto-icons/quant-network.webp"
+  },
+  "USDD": {
+    "id": "usdd",
+    "image": "/crypto-icons/usdd.webp"
+  },
+  "GT": {
+    "id": "gatechain-token",
+    "image": "/crypto-icons/gatechain-token.webp"
+  },
+  "KAS": {
+    "id": "kaspa",
+    "image": "/crypto-icons/kaspa.webp"
+  },
+  "ARB": {
+    "id": "arbitrum",
+    "image": "/crypto-icons/arbitrum.webp"
+  },
+  "ALGO": {
+    "id": "algorand",
+    "image": "/crypto-icons/algorand.webp"
+  },
+  "MYX": {
+    "id": "myx-finance",
+    "image": "/crypto-icons/myx-finance.webp"
+  },
+  "NIGHT": {
+    "id": "midnight-3",
+    "image": "/crypto-icons/midnight-3.webp"
+  },
+  "RENDER": {
+    "id": "render-token",
+    "image": "/crypto-icons/render-token.webp"
+  },
+  "FIL": {
+    "id": "filecoin",
+    "image": "/crypto-icons/filecoin.webp"
+  },
+  "TRUMP": {
+    "id": "official-trump",
+    "image": "/crypto-icons/official-trump.webp"
+  },
+  "FBTC": {
+    "id": "ignition-fbtc",
+    "image": "/crypto-icons/ignition-fbtc.webp"
+  },
+  "LBTC": {
+    "id": "lombard-staked-btc",
+    "image": "/crypto-icons/lombard-staked-btc.webp"
+  },
+  "NEXO": {
+    "id": "nexo",
+    "image": "/crypto-icons/nexo.webp"
+  },
+  "VET": {
+    "id": "vechain",
+    "image": "/crypto-icons/vechain.webp"
+  },
+  "SOLVBTC": {
+    "id": "solv-btc",
+    "image": "/crypto-icons/solv-btc.webp"
+  },
+  "DASH": {
+    "id": "dash",
+    "image": "/crypto-icons/dash.webp"
+  },
+  "USDTB": {
+    "id": "usdtb",
+    "image": "/crypto-icons/usdtb.webp"
+  },
+  "IP": {
+    "id": "story-2",
+    "image": "/crypto-icons/story-2.webp"
+  },
+  "FLR": {
+    "id": "flare-networks",
+    "image": "/crypto-icons/flare-networks.webp"
+  },
+  "LSETH": {
+    "id": "liquid-staked-ethereum",
+    "image": "/crypto-icons/liquid-staked-ethereum.webp"
+  },
+  "USDC.E": {
+    "id": "bridged-usdc-polygon-pos-bridge",
+    "image": "/crypto-icons/bridged-usdc-polygon-pos-bridge.webp"
+  },
+  "BONK": {
+    "id": "bonk",
+    "image": "/crypto-icons/bonk.webp"
+  },
+  "USTB": {
+    "id": "superstate-short-duration-us-government-securities-fund-ustb",
+    "image": "/crypto-icons/superstate-short-duration-us-government-securities-fund-ustb.webp"
+  },
+  "METH": {
+    "id": "mantle-staked-ether",
+    "image": "/crypto-icons/mantle-staked-ether.webp"
+  },
+  "RIVER": {
+    "id": "river",
+    "image": "/crypto-icons/river.webp"
+  },
+  "XDC": {
+    "id": "xdce-crowd-sale",
+    "image": "/crypto-icons/xdce-crowd-sale.webp"
+  },
+  "WM": {
+    "id": "wrappedm-by-m0",
+    "image": "/crypto-icons/wrappedm-by-m0.webp"
+  },
+  "SYRUPUSDT": {
+    "id": "syrupusdt",
+    "image": "/crypto-icons/syrupusdt.webp"
+  },
+  "OUSG": {
+    "id": "ousg",
+    "image": "/crypto-icons/ousg.webp"
+  },
+  "JAAA": {
+    "id": "janus-henderson-anemoy-aaa-clo-fund",
+    "image": "/crypto-icons/janus-henderson-anemoy-aaa-clo-fund.webp"
+  },
+  "SEI": {
+    "id": "sei-network",
+    "image": "/crypto-icons/sei-network.webp"
+  },
+  "USDY": {
+    "id": "ondo-us-dollar-yield",
+    "image": "/crypto-icons/ondo-us-dollar-yield.webp"
+  },
+  "CLBTC": {
+    "id": "clbtc",
+    "image": "/crypto-icons/clbtc.webp"
+  },
+  "EZETH": {
+    "id": "renzo-restaked-eth",
+    "image": "/crypto-icons/renzo-restaked-eth.webp"
+  },
+  "USDAI": {
+    "id": "usdai",
+    "image": "/crypto-icons/usdai.webp"
+  },
+  "BDX": {
+    "id": "beldex",
+    "image": "/crypto-icons/beldex.webp"
+  },
+  "XTZ": {
+    "id": "tezos",
+    "image": "/crypto-icons/tezos.webp"
+  },
+  "JUPSOL": {
+    "id": "jupiter-staked-sol",
+    "image": "/crypto-icons/jupiter-staked-sol.webp"
+  },
+  "CAKE": {
+    "id": "pancakeswap-token",
+    "image": "/crypto-icons/pancakeswap-token.webp"
+  },
+  "MORPHO": {
+    "id": "morpho",
+    "image": "/crypto-icons/morpho.webp"
+  },
+  "PENGU": {
+    "id": "pudgy-penguins",
+    "image": "/crypto-icons/pudgy-penguins.webp"
+  },
+  "JUP": {
+    "id": "jupiter-exchange-solana",
+    "image": "/crypto-icons/jupiter-exchange-solana.webp"
+  },
+  "OSETH": {
+    "id": "stakewise-v3-oseth",
+    "image": "/crypto-icons/stakewise-v3-oseth.webp"
+  },
+  "EUTBL": {
+    "id": "eutbl",
+    "image": "/crypto-icons/eutbl.webp"
+  },
+  "OP": {
+    "id": "optimism",
+    "image": "/crypto-icons/optimism.webp"
+  },
+  "USD0": {
+    "id": "usual-usd",
+    "image": "/crypto-icons/usual-usd.webp"
+  },
+  "WFLR": {
+    "id": "wrapped-flare",
+    "image": "/crypto-icons/wrapped-flare.webp"
+  },
+  "FET": {
+    "id": "fetch-ai",
+    "image": "/crypto-icons/fetch-ai.webp"
+  },
+  "STX": {
+    "id": "blockstack",
+    "image": "/crypto-icons/blockstack.webp"
+  },
+  "CRV": {
+    "id": "curve-dao-token",
+    "image": "/crypto-icons/curve-dao-token.webp"
+  },
+  "VIRTUAL": {
+    "id": "virtual-protocol",
+    "image": "/crypto-icons/virtual-protocol.webp"
+  },
+  "CHZ": {
+    "id": "chiliz",
+    "image": "/crypto-icons/chiliz.webp"
+  },
+  "TBTC": {
+    "id": "tbtc",
+    "image": "/crypto-icons/tbtc.webp"
+  },
+  "CTM": {
+    "id": "c8ntinuum",
+    "image": "/crypto-icons/c8ntinuum.webp"
+  },
+  "A7A5": {
+    "id": "a7a5",
+    "image": "/crypto-icons/a7a5.webp"
+  },
+  "FDUSD": {
+    "id": "first-digital-usd",
+    "image": "/crypto-icons/first-digital-usd.webp"
+  },
+  "GHO": {
+    "id": "gho",
+    "image": "/crypto-icons/gho.webp"
+  },
+  "TUSD": {
+    "id": "true-usd",
+    "image": "/crypto-icons/true-usd.webp"
+  },
+  "KHYPE": {
+    "id": "kinetic-staked-hype",
+    "image": "/crypto-icons/kinetic-staked-hype.webp"
+  },
+  "JTRSY": {
+    "id": "janus-henderson-anemoy-treasury-fund",
+    "image": "/crypto-icons/janus-henderson-anemoy-treasury-fund.webp"
+  },
+  "GTETH": {
+    "id": "gteth",
+    "image": "/crypto-icons/gteth.webp"
+  },
+  "FTN": {
+    "id": "fasttoken",
+    "image": "/crypto-icons/fasttoken.webp"
+  },
+  "INJ": {
+    "id": "injective-protocol",
+    "image": "/crypto-icons/injective-protocol.webp"
+  },
+  "LDO": {
+    "id": "lido-dao",
+    "image": "/crypto-icons/lido-dao.webp"
+  },
+  "STEAKUSDC": {
+    "id": "steakhouse-usdc-morpho-vault",
+    "image": "/crypto-icons/steakhouse-usdc-morpho-vault.webp"
+  },
+  "MSOL": {
+    "id": "msol",
+    "image": "/crypto-icons/msol.webp"
+  },
+  "LIQUIDETH": {
+    "id": "ether-fi-liquid-eth",
+    "image": "/crypto-icons/ether-fi-liquid-eth.webp"
+  },
+  "AERO": {
+    "id": "aerodrome-finance",
+    "image": "/crypto-icons/aerodrome-finance.webp"
+  },
+  "CUSD": {
+    "id": "cap-usd",
+    "image": "/crypto-icons/cap-usd.webp"
+  },
+  "ETHFI": {
+    "id": "ether-fi",
+    "image": "/crypto-icons/ether-fi.webp"
+  },
+  "2Z": {
+    "id": "doublezero",
+    "image": "/crypto-icons/doublezero.webp"
+  },
+  "FLOKI": {
+    "id": "floki",
+    "image": "/crypto-icons/floki.webp"
+  },
+  "CBETH": {
+    "id": "coinbase-wrapped-staked-eth",
+    "image": "/crypto-icons/coinbase-wrapped-staked-eth.webp"
+  },
+  "ETHX": {
+    "id": "stader-ethx",
+    "image": "/crypto-icons/stader-ethx.webp"
+  },
+  "TIA": {
+    "id": "celestia",
+    "image": "/crypto-icons/celestia.webp"
+  },
+  "STRK": {
+    "id": "starknet",
+    "image": "/crypto-icons/starknet.webp"
+  },
+  "AB": {
+    "id": "newton-project",
+    "image": "/crypto-icons/newton-project.webp"
+  },
+  "SPX": {
+    "id": "spx6900",
+    "image": "/crypto-icons/spx6900.webp"
+  },
+  "USDB": {
+    "id": "usdb",
+    "image": "/crypto-icons/usdb.webp"
+  },
+  "SBTC": {
+    "id": "sbtc-2",
+    "image": "/crypto-icons/sbtc-2.webp"
+  },
+  "LIT": {
+    "id": "lighter",
+    "image": "/crypto-icons/lighter.webp"
+  },
+  "BTT": {
+    "id": "bittorrent",
+    "image": "/crypto-icons/bittorrent.webp"
+  },
+  "GRT": {
+    "id": "the-graph",
+    "image": "/crypto-icons/the-graph.webp"
+  },
+  "AXS": {
+    "id": "axie-infinity",
+    "image": "/crypto-icons/axie-infinity.webp"
+  },
+  "ZRO": {
+    "id": "layerzero",
+    "image": "/crypto-icons/layerzero.webp"
+  },
+  "SUN": {
+    "id": "sun-token",
+    "image": "/crypto-icons/sun-token.webp"
+  },
+  "STKAAVE": {
+    "id": "staked-aave",
+    "image": "/crypto-icons/staked-aave.webp"
+  },
+  "WAPE": {
+    "id": "wrapped-apecoin",
+    "image": "/crypto-icons/wrapped-apecoin.webp"
+  },
+  "SAND": {
+    "id": "the-sandbox",
+    "image": "/crypto-icons/the-sandbox.webp"
+  },
+  "JST": {
+    "id": "just",
+    "image": "/crypto-icons/just.webp"
+  },
+  "IOTA": {
+    "id": "iota",
+    "image": "/crypto-icons/iota.webp"
+  },
+  "SYRUP": {
+    "id": "syrup",
+    "image": "/crypto-icons/syrup.webp"
+  },
+  "KAU": {
+    "id": "kinesis-gold",
+    "image": "/crypto-icons/kinesis-gold.webp"
+  },
+  "USR": {
+    "id": "resolv-usr",
+    "image": "/crypto-icons/resolv-usr.webp"
+  },
+  "BSV": {
+    "id": "bitcoin-cash-sv",
+    "image": "/crypto-icons/bitcoin-cash-sv.webp"
+  },
+  "CFX": {
+    "id": "conflux-token",
+    "image": "/crypto-icons/conflux-token.webp"
+  },
+  "WSTUSR": {
+    "id": "resolv-wstusr",
+    "image": "/crypto-icons/resolv-wstusr.webp"
+  },
+  "TWT": {
+    "id": "trust-wallet-token",
+    "image": "/crypto-icons/trust-wallet-token.webp"
+  },
+  "GNO": {
+    "id": "gnosis",
+    "image": "/crypto-icons/gnosis.webp"
+  },
+  "EURC": {
+    "id": "euro-coin",
+    "image": "/crypto-icons/euro-coin.webp"
+  },
+  "JASMY": {
+    "id": "jasmycoin",
+    "image": "/crypto-icons/jasmycoin.webp"
+  },
+  "DCR": {
+    "id": "decred",
+    "image": "/crypto-icons/decred.webp"
+  },
+  "CRVUSD": {
+    "id": "crvusd",
+    "image": "/crypto-icons/crvusd.webp"
+  },
+  "KAG": {
+    "id": "kinesis-silver",
+    "image": "/crypto-icons/kinesis-silver.webp"
+  },
+  "NFT": {
+    "id": "apenft",
+    "image": "/crypto-icons/apenft.webp"
+  },
+  "ENS": {
+    "id": "ethereum-name-service",
+    "image": "/crypto-icons/ethereum-name-service.webp"
+  },
+  "U": {
+    "id": "united-stables",
+    "image": "/crypto-icons/united-stables.webp"
+  },
+  "BCAP": {
+    "id": "blockchain-capital",
+    "image": "/crypto-icons/blockchain-capital.webp"
+  },
+  "STABLE": {
+    "id": "stable-2",
+    "image": "/crypto-icons/stable-2.webp"
+  },
+  "VVV": {
+    "id": "venice-token",
+    "image": "/crypto-icons/venice-token.webp"
+  },
+  "APXUSD": {
+    "id": "apxusd",
+    "image": "/crypto-icons/apxusd.webp"
+  },
+  "UB": {
+    "id": "unibase",
+    "image": "/crypto-icons/unibase.webp"
+  },
+  "YLDS": {
+    "id": "ylds",
+    "image": "/crypto-icons/ylds.webp"
+  },
+  "USX": {
+    "id": "usx",
+    "image": "/crypto-icons/usx.webp"
+  },
+  "KITE": {
+    "id": "kite-2",
+    "image": "/crypto-icons/kite-2.webp"
+  },
+  "EURSAFO": {
+    "id": "spiko-amundi-overnight-swap-fund-eur",
+    "image": "/crypto-icons/spiko-amundi-overnight-swap-fund-eur.webp"
+  },
+  "H": {
+    "id": "humanity",
+    "image": "/crypto-icons/humanity.webp"
+  },
+  "ADI": {
+    "id": "adi-token",
+    "image": "/crypto-icons/adi-token.webp"
+  },
+  "SIREN": {
+    "id": "siren-2",
+    "image": "/crypto-icons/siren-2.webp"
+  },
+  "LAB": {
+    "id": "lab",
+    "image": "/crypto-icons/lab.webp"
+  },
+  "USDGO": {
+    "id": "usdgo",
+    "image": "/crypto-icons/usdgo.webp"
+  },
+  "BEAT": {
+    "id": "audiera",
+    "image": "/crypto-icons/audiera.webp"
+  },
+  "9BIT": {
+    "id": "the9bit",
+    "image": "/crypto-icons/the9bit.webp"
+  },
+  "GRASS": {
+    "id": "grass",
+    "image": "/crypto-icons/grass.webp"
+  },
+  "OHM": {
+    "id": "olympus",
+    "image": "/crypto-icons/olympus.webp"
+  },
+  "ZBCN": {
+    "id": "zebec-network",
+    "image": "/crypto-icons/zebec-network.webp"
+  },
+  "KAIA": {
+    "id": "kaia",
+    "image": "/crypto-icons/kaia.webp"
+  },
+  "JTO": {
+    "id": "jito-governance-token",
+    "image": "/crypto-icons/jito-governance-token.webp"
+  },
+  "RUSD": {
+    "id": "reservoir-rusd",
+    "image": "/new_crypto/reservoir-rusd.webp"
+  },
+  "APEPE": {
+    "id": "ape-and-pepe",
+    "image": "/crypto-icons/ape-and-pepe.webp"
+  },
+  "BUILDon": {
+    "id": "build-on",
+    "image": "/crypto-icons/build-on.webp"
+  },
+  "FF": {
+    "id": "falcon-finance-ff",
+    "image": "/crypto-icons/falcon-finance-ff.webp"
+  },
+  "USDM": {
+    "id": "megausd",
+    "image": "/crypto-icons/megausd.webp"
+  },
+  "APYUSD": {
+    "id": "apyusd",
+    "image": "/crypto-icons/apyusd.webp"
+  },
+  "GENIUS": {
+    "id": "genius-3",
+    "image": "/crypto-icons/genius-3.webp"
+  },
+  "ULTIMA": {
+    "id": "ultima",
+    "image": "/crypto-icons/ultima.webp"
+  },
+  "GWEI": {
+    "id": "ethgas-2",
+    "image": "/crypto-icons/ethgas-2.webp"
+  },
+  "REAL": {
+    "id": "reallink",
+    "image": "/crypto-icons/reallink.webp"
+  },
+  "USDA": {
+    "id": "usda-2",
+    "image": "/crypto-icons/usda-2.webp"
+  },
+  "SKYAI": {
+    "id": "skyai",
+    "image": "/crypto-icons/skyai.webp"
+  },
+  "REUSD": {
+    "id": "re-protocol-reusd",
+    "image": "/crypto-icons/re-protocol-reusd.webp"
+  },
+  "NEX": {
+    "id": "nexus-4",
+    "image": "/crypto-icons/nexus-4.webp"
+  },
+  "XPL": {
+    "id": "plasma",
+    "image": "/crypto-icons/plasma.webp"
+  },
+  "PRIME": {
+    "id": "echelon-prime",
+    "image": "/crypto-icons/echelon-prime.webp"
+  },
+  "EDGE": {
+    "id": "definitive",
+    "image": "/new_crypto/definitive.webp"
+  },
+  "MON": {
+    "id": "monad",
+    "image": "/new_crypto/monad.webp"
+  },
+  "\u5e01\u5b89\u4eba\u751f": {
+    "id": "bianrensheng",
+    "image": "/new_crypto/bianrensheng.webp"
+  },
+  "PC0000031": {
+    "id": "pc0000031",
+    "image": "/new_crypto/pc0000031.webp"
+  },
+  "BILL": {
+    "id": "billions-network",
+    "image": "/crypto-icons/billions-network.webp"
+  },
+  "WIF": {
+    "id": "dogwifcoin",
+    "image": "/crypto-icons/dogwifcoin.webp"
+  },
+  "ONYC": {
+    "id": "onyc",
+    "image": "/crypto-icons/onyc.webp"
+  },
+  "PIEVERSE": {
+    "id": "pieverse",
+    "image": "/crypto-icons/pieverse.webp"
+  },
+  "XCN": {
+    "id": "chain-2",
+    "image": "/crypto-icons/chain-2.webp"
+  },
+  "PC0000033": {
+    "id": "tradable-apac-diversified-finance-provider-sstn",
+    "image": "/new_crypto/tradable-apac-diversified-finance-provider-sstn.webp"
+  },
+  "USTBL": {
+    "id": "spiko-us-t-bills-money-market-fund",
+    "image": "/new_crypto/spiko-us-t-bills-money-market-fund.webp"
+  },
+  "WFI": {
+    "id": "wefi",
+    "image": "/new_crypto/wefi.webp"
+  },
+  "USAT": {
+    "id": "usa",
+    "image": "/new_crypto/usa.webp"
+  },
+  "COCO": {
+    "id": "coco-2",
+    "image": "/new_crypto/coco-2.webp"
+  },
+  "VELVET": {
+    "id": "velvet",
+    "image": "/new_crypto/velvet.webp"
+  },
+  "SATUSD": {
+    "id": "satoshi-stablecoin",
+    "image": "/new_crypto/satoshi-stablecoin.webp"
+  },
+  "BORG": {
+    "id": "swissborg",
+    "image": "/new_crypto/swissborg.webp"
+  },
+  "BP": {
+    "id": "backpack",
+    "image": "/new_crypto/backpack.webp"
+  },
+  "BTW": {
+    "id": "bitway",
+    "image": "/new_crypto/bitway.webp"
+  },
+  "EIGEN": {
+    "id": "eigenlayer",
+    "image": "/new_crypto/eigenlayer.webp"
+  }
+}

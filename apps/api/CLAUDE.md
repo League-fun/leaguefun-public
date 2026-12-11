@@ -1,0 +1,122 @@
+# @leaguefun/api
+
+Go backend, ported from the legacy `DeDraft/backend`. It is the healthiest legacy code: change it conservatively.
+
+This service owns the league mechanics in `docs/WHITEPAPER.md`. Founder rules: only public leagues give XP and build streaks. A streak counts leagues only. Substitutes swap at any time. There is no credit or budget cap. Change a rule and its status text in the same commit.
+
+## Commands
+
+- `pnpm check` → `go build ./... && go vet ./... && go test -race ./...`. Tests are hermetic.
+- A test that reads a file outside `apps/api` needs that file in the inputs of `apps/api/turbo.json`. Otherwise turbo replays a cached PASS. `pkg/config/turboinputs_test.go` enforces this.
+- `go generate ./pkg/gateway` after a fresh clone. The abigen bindings are git-ignored, so `go build` fails with `undefined: Gateway` until you run it.
+- `tests/` is the Deno e2e suite, the executable contract for packages/core's client. Read `tests/README.md`.
+
+## Invariants
+
+1. Identity is the Privy DID (`user.id`). A wallet address is a session attribute, never an identity.
+2. Money amounts are atomic USDC (6 decimals) everywhere. No float math on money.
+3. Voucher signing (`pkg/gateway/voucher.go`) is EIP-712 against the Gateway. Tests lock the nonces and typehashes. Never change either without the matching contract change.
+4. The event indexer (`scheduler/sync.go`) is idempotent: every event is keyed by `txHash|logIndex` in `contract_events`, and replays are no-ops. Keep this in any handler you touch.
+5. `LeagueCreated` is decoded under BOTH its 3-param and its legacy 2-param `topic[0]`, on every path: the WS subscription, the catch-up scan, and the receipt fast path (`leagueCreatedFromReceipt`). The 3-param event carries `voucherLeagueId`, the `pending_leagues` UUID. The calldata and creator heuristics are the legacy fallback only. Mainnet logs before block 52949732 are 2-param. The legacy decode is removed when no deployment emits it, never when the sync cursor passes a block. `scheduler/legacytopic_retirement_test.go` enforces this.
+6. Every bug fix lands with the test that would have caught it.
+
+## Gateway contract coupling
+
+- `OWNER_FEE_BPS` has six hand-copied mirrors. Before you change the fee, read the header of `pkg/gateway/constants_conformance_test.go`, which lists them.
+- `pkg/gateway/gateway.abi` is hand-maintained. A stale event declaration makes the indexer match nothing, with no error. Resync after a contract change:
+
+  ```sh
+  (cd packages/contracts && forge build)
+  (cd apps/api && UPDATE_GATEWAY_ABI=1 go test ./pkg/gateway -run ABIMatches && go generate ./pkg/gateway)
+  ```
+
+- If `TestLeagueCreatedTopicIsPinned` fails because the event changed, add the old hash to the legacy set in `scheduler/gatewaylogs.go` first.
+
+## Schema migrations
+
+- Every file in `db/migrations` declares `-- lf:migration safe` or `-- lf:migration destructive`. Both apply on deploy. A missing or doubled header fails `go test`.
+- `cmd/migrate` refuses a database with tables and no ledger. `--baseline <prefix>` records what the schema already carries.
+- Never baseline past a migration to stop it running. Retire it: empty the file and write the reason in it. `026_backfill_onboarded_at` is the example.
+
+## Scheduled leagues
+
+`docs/SCHEDULED-LEAGUES.md` is the product spec. Code rules:
+
+- A fire's identity is `(job_id, fire_at)` in `scheduled_job_fires`, never a league name.
+- Never re-mint a `claimed` row: it means a mint may be on the wire. `createOneTier` settles it. `ClaimForManualMint` and `scheduler mintfire` refuse it.
+- A job that has fired is disabled, never deleted. Its fire rows refuse a replay (`ON DELETE RESTRICT`).
+- A `one_shot` job retires on the claim, not after the broadcast. A one-shot whose only fire is skipped retires on the skip. `PlanFire` plans only a one-shot's first fire, and nothing once its cursor reaches that fire (anchor plus one period). The one-minute one-shot pass still lists a retired one-shot job, so its failed fire retries. That pass and the per-minute league tick share `retryBackoff`: 1 minute, doubling to at most 1 hour.
+- `scheduler` is `package main`. Schedule logic that a test or other binary needs goes in `pkg/schedule`. `PlanFire` stays pure: no database, no chain, no I/O.
+- The round cadence is per job, and the league carries it. A league copies `round_duration_ns` at mint, because `nextRoundForLeague` walks rounds from `start_time`. 0 means `leagues.matchmaking_interval`.
+- A column's zero value must be the safe value, because gorm emits zero values. Examples: `leagues.hidden` defaults false; a 0 prize ladder resolves to the platform ladder (`Ladder.Normalized()`).
+- `enabled` has one writer, the operator. Never reconcile it at boot.
+- Credit sponsorship from the `LeagueSponsored` event, not the endpoint. `sponsorLeague` is permissionless.
+
+## Config
+
+- `config/config.yaml` and `config/secrets.yaml` are generated by `dev/up.sh` and never committed.
+- The `dev:` group fails closed. Every key must be empty or false in production, or `LoadAPI`/`LoadScheduler` panic (`pkg/config/appenv.go`). Production flags go under `features:`.
+- `admin_keys` in `secrets.yaml` gates `/admin`. Empty means every request answers 401. Every admin mutation writes `admin_audit_log`.
+- A chain key is CAIP-2 (`pkg/chainidentity.ChainKey`). Everything a user or operator sees is per chain, never per chain family.
+- Each new secret in `secrets.yaml` must be added to `registerSecretsForRedaction` (`pkg/config/secrets_config.go`). Also register derived forms, such as a key with and without `0x`.
+- Settlement (`settlement:`) is off while empty. The Base catch-up probe moves the cursor only when its window starts at or below cursor + 1, so a failing sweep cannot skip `SettlementPublished` or `SettlementClaimed`. Repair commands: `cmd/restore-settlements`, `cmd/reconcile-settlement-claims`.
+
+## The X follow gate (`pkg/xfollow`)
+
+- A free public league (entry fee 0, no entry code) needs 100 XP (`leagueMinXP`) and a follow of @Leaguedotfun on X from an eligible account (`docs/DECISIONS.md` 2026-11-03, 2026-11-06 and 2026-11-20). The XP check runs first. `MinAccountAge` and `MinFollowers` are the limits. A suspended account is refused. The player's copy names no number. `xFollowStatus` in `api/handlers/x_follow.go` is the one rule.
+- The join calls `requireXFollow` on the fresh path only, never on a replay, and after its other checks: each ask can cost a Privy and a vendor call.
+- It is on where `twitterapi_io_api_key` is set. Dev mode installs `DevGate`, which passes until `POST /dev/user/x-follow` sets another answer.
+- It fails closed. A Privy or vendor error answers `x_check_unavailable`, stops the join, and reports through `errtrack`.
+- Every vendor call is paid. `LiveGate` caches each answer and caps calls per X account (keyed on X's user ID, not the handle), per "I followed" recheck, and per box, each per UTC day.
+- A check names its target account. The Reward Hub follow quests use the same gate. A follow answer is cached per target; the account answer and the caps are shared.
+
+## Bot players (`pkg/bots`)
+
+- A bot is a `users` row whose DID starts with `lfbot:` (`docs/DECISIONS.md`, 2026-12-03). Test it with `models.IsBotUserID` in Go and `models.BotUserIDLike` in SQL. Never write the prefix outside the bot service.
+- A bot never touches the chain. Every payout path reads the leaderboard through `distribution.OnChainRows`, which drops bots and re-ranks. A new path that pays or prices a prize from `league_leaderboards` calls it too.
+- Bots go only into XP-only leagues (`bots.LeagueRefusal`). A metric that counts users or joins leaves bots out.
+- `pkg/bots` is pure: names, teams and join times from a seeded `*rand.Rand`. The API plans joins in `bot_entries`. The `bot_joins` tick writes each join when it is due.
+
+## Reward Hub quests (`pkg/quests`)
+
+- `pkg/quests` is pure. It decides each quest's state from the ledger and the player's finished public leagues. `Specs` holds what each seeded quest verifies; `TestSeededQuestsMatchSpecs` keeps it equal to `post_migrate.sql`.
+- Quest completions live only in `xp_ledger` (source `quest`, RefID `<quest_id>:<level>`). `quest_accounts` lets one X or Discord account pay one League.fun account per quest.
+- `GET /users/self/reward-hub` makes no external call. A claim answers its local refusals before any Privy, vendor or Discord call, and makes those calls outside the store transaction.
+
+## Invites and the repost quest (`pkg/invites`)
+
+- An invite code never touches `users.referrer_user_id`, which every fee path
+  reads. It sets `users.invited_by_user_id` through `UserRepo.CreateInvited`.
+  `users_one_signup_code` refuses a row with both (`docs/DECISIONS.md`,
+  2026-11-21).
+- The shape alone says which code a player typed: 8 characters is a premium
+  code, 6 is an invite code (`pkg/referral`). `checkReferrerCode` dispatches on
+  it.
+- `pkg/invites` is pure. It decides an inviter reward from the KPI reporter's
+  `kpi_wallets` and `kpi_transfers`, and makes no RPC call. It never reads the
+  `kpi_wallet_sync.error` text, which can quote an RPC key.
+- Paid is the inviter's `invite` ledger row. Void is an `invite_voids` row.
+  Pending is neither. A void writes no ledger row. An admin approval pays
+  through the same store function as the sweep.
+- A repost ledger level is a tweet ID. Tweet IDs exceed 2^53: they go on the
+  wire as strings and are compared as integers.
+- The repost poll searches with `since_id` from its mark, so a poll with no
+  new post costs the vendor's 15-credit minimum. The query drops replies and
+  native reposts, because the vendor bills each post it returns. A timeline read bills 20
+  posts on every poll (`docs/DECISIONS.md`, 2026-12-02).
+
+## Notifications, Telegram, error tracking
+
+- The inbox row is the durable record and commits first. The push is best-effort and never blocks.
+- Preferences gate push only. The inbox receives everything.
+- `leagues.announced_at` (`MarkAnnouncedIfNull`) makes the announce run once per league. Announce only when enrollment is open: `idx_notifications_league_published_once` is permanent, so an early announce cannot be repeated later.
+- Telegram dedups per league in `telegram_announcements`, not on recipient count. A count of 0 also means "no users yet".
+- Emit `streak_at_risk` only through `CreateOnce`.
+- Match-result copy has two hand-written sides, `matchMessage` (`pkg/push`) and `describeMatchResult` (core). `packages/core/src/notifications.matchCopy.json` pins both. A draw is sent as `match_lost` with "drawn" copy.
+- A push endpoint path is a bearer capability. It never reaches a log or Sentry.
+- A push endpoint must be a public https address, because the player chooses it. `webpush.ValidateEndpoint` checks the URL at subscribe. The client's dialer checks the resolved address of each connection at send. Never give the client a proxy or a second dialer.
+- `pkg/webpush` is stdlib-only. Never change its derivation without the RFC 8291 vector in `webpush_test.go`.
+- Push, Telegram, and `pkg/errtrack` are dormant by default. Without their keys they construct nothing. A half-configured VAPID pair panics at boot.
+- The Sentry scrubber keeps wallet addresses, DIDs, and tx hashes on purpose. It catches secrets by exact value, not by hex shape.
+- `ErrorsMiddleware` reports only status >= 500 at Error level. 504 is logged at Warn and must not report.
+- Every scheduler goroutine defers `errtrack.RecoverRepanic()`.

@@ -1,0 +1,32 @@
+<svg width="913" height="491" viewBox="0 0 913 491" fill="none" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+<title>Football pitch markings</title>
+<!--
+  The pitch, ported VERBATIM from the legacy repo's ManageLeagueModal (its
+  inline "Field lines" svg, viewBox 0 0 913 491). One path draws the whole
+  thing: the outer boundary with a goal arc bulging off each end, the two
+  penalty-area lines, the halfway line, and the centre circle. The field is
+  rotated sideways — the goals face left and right — which is why the halfway
+  line is vertical.
+
+  Kept as a file rather than inlined into TSX because apps/web/public already
+  holds the wordmark, tutorial and partner art the same way, and because a
+  200-character path expression is data, not markup.
+
+  COLOUR: #7E0EFF mirrors the brand purple (lf-brand, #7b00ff) in
+  packages/tokens. It is the legacy divider purple, and the one hex in this
+  component's surface area that does not come from a token — the same licence
+  apps/web/public's other SVGs already take (see tutorial/winners-podium.svg,
+  which bakes #8DE529). If lf-brand ever moves, move this with it.
+
+  NB: no double-hyphen may appear anywhere in this comment. XML forbids it,
+  and a malformed comment does not warn — the whole file silently fails to
+  parse and the img renders as a broken-image icon. That is exactly how the
+  first draft of this file shipped an empty pitch.
+
+  preserveAspectRatio="none" so the markings stretch to whatever box the page
+  gives them: the pitch is square on a phone and 912:490 from `sm` up.
+  vector-effect="non-scaling-stroke" keeps the line-art exactly 1px at BOTH,
+  instead of the 0.18px ghost a 0.5-unit stroke shrinks to at phone width.
+-->
+<path d="M880.774 124.484L849.535 3.99512C848.963 1.78992 846.973 0.25 844.695 0.25H67.4773C65.1992 0.25 63.2091 1.78992 62.6373 3.99512L31.3977 124.484M880.774 124.484L911.761 243.995C911.974 244.818 911.974 245.682 911.761 246.505L880.774 366.016M880.774 124.484C829.187 138.748 791.195 187.411 791.195 245.25C791.195 303.089 829.187 351.752 880.774 366.016M880.774 366.016L849.535 486.505C848.963 488.71 846.973 490.25 844.695 490.25H67.4773C65.1992 490.25 63.2091 488.71 62.6373 486.505L31.3977 366.016M31.3977 366.016L0.411298 246.505C0.197919 245.682 0.197918 244.818 0.411297 243.995L31.3977 124.484M31.3977 366.016C82.9852 351.752 120.977 303.089 120.977 245.25C120.977 187.411 82.9852 138.748 31.3977 124.484M456.569 0.25V490.25M226.393 0.25V490.25M686.746 0.25V490.25M581.828 245.25C581.828 315.942 525.751 373.25 456.575 373.25C387.4 373.25 331.322 315.942 331.322 245.25C331.322 174.558 387.4 117.25 456.575 117.25C525.751 117.25 581.828 174.558 581.828 245.25Z" fill="none" stroke="#7E0EFF" stroke-opacity="0.55" stroke-width="1" vector-effect="non-scaling-stroke"/>
+</svg>

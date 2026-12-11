@@ -1,0 +1,30 @@
+# golangci-lint config. Curated to be GREEN on the current tree so CI starts
+# enforcing immediately rather than drowning in a backlog. The race detector and
+# govulncheck run as separate CI steps (not golangci-lint linters).
+run:
+  timeout: 5m
+
+linters:
+  enable:
+    - errcheck      # unchecked errors
+    - govet         # vet (also run standalone in CI)
+    - ineffassign   # ineffectual assignments
+    - staticcheck   # the big one: correctness/bug patterns
+    - unused        # dead code
+    - gosimple      # simplifications
+    - bodyclose     # unclosed HTTP/RPC response bodies — matters for the gateway client
+    - rowserrcheck  # missed sql.Rows.Err()
+    - misspell      # comment/string typos (cheap, catches doc drift)
+
+issues:
+  # Don't cap; show everything so CI is honest.
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  exclude-rules:
+    # gin's (*Context).Error returns the same error it records on the context;
+    # ignoring the return is the idiomatic pattern across all handlers.
+    - linters: [errcheck]
+      text: "Error return value of `c.Error` is not checked"
+    # router.Run() blocks until a fatal error, which gin logs itself.
+    - linters: [errcheck]
+      text: "Error return value of `router.Run` is not checked"

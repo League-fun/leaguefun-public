@@ -1,0 +1,28 @@
+[package]
+name = "leaguefun-solana"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "leaguefun_solana"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+custom-heap = []
+custom-panic = []
+devnet = []
+mainnet = []
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+
+[dependencies]
+anchor-lang = { version = "=1.2.0", features = ["event-cpi", "init-if-needed"] }
+anchor-spl = { version = "=1.2.0", features = ["associated_token", "token"] }
+solana-instructions-sysvar = "=3.0.1"
+solana-keccak-hasher = { version = "=3.1.0", features = ["sha3"] }

@@ -1,0 +1,25 @@
+{
+  "name": "@leaguefun/core",
+  "version": "0.0.1",
+  "private": true,
+  "license": "BUSL-1.1",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit && biome check . && vitest run",
+    "test": "vitest run",
+    "test:cov": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@solana/addresses": "5.5.1",
+    "@tanstack/react-query": "^5.102.8",
+    "viem": "^2.56.5"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^5.0.5",
+    "typescript": "^6.0.3",
+    "vitest": "^5.0.5"
+  }
+}

@@ -1,0 +1,35 @@
+[toolchain]
+anchor_version = "1.2.0"
+solana_version = "4.1.2"
+package_manager = "pnpm"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+leaguefun_solana = "3WTypo2uYrwMHJ5yFFwUPX6T25n39PwNwke7pz22P4Ut"
+voucher_cpi_attacker = "6NZhMNkbGuWAb94fg661oR8xsBCvhczzMosEFP5fLPZM"
+
+[programs.devnet]
+leaguefun_solana = "14aKXLZPBrERsSfodNeXaotiYgTsjh8zC2PFDVkJ5FCV"
+
+[programs.mainnet]
+leaguefun_solana = "LFunTf3nJjdBJDLaLTVX8uWYanRq2MstKDfhAvf78Wd"
+
+[provider]
+cluster = "Localnet"
+wallet = "tests/fixtures/local-authority.json"
+
+[scripts]
+test = "pnpm exec vitest run tests --no-file-parallelism"
+
+[test]
+upgradeable = true
+startup_wait = 60000
+
+[test.validator]
+ledger = "target/test-ledger"
+rpc_port = 18999
+dynamic_port_range = "19001-19027"
+bind_address = "127.0.0.1"

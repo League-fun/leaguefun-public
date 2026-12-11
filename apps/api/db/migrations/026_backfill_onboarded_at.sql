@@ -1,0 +1,22 @@
+-- lf:migration safe
+-- 026_backfill_onboarded_at.sql — RETIRED. This file intentionally does nothing.
+--
+-- It used to run:
+--
+--     UPDATE users SET onboarded_at = created_at WHERE onboarded_at IS NULL;
+--
+-- Written to spare accounts that predated the first-run carousel (issue #61 A1)
+-- from being shown it. That reasoning stopped holding at the 2026-09-09 cutover:
+-- `models.User.OnboardedAt` defines NULL as "the carousel has never been shown",
+-- and after the cutover every surviving account is NULL until it completes one.
+-- So the UPDATE no longer separates "already onboarded" from "not yet onboarded"
+-- — it stamps both. Measured 2026-09-11: 87 of 123 rows on production and 44 of
+-- 49 on test, none of whom have seen the carousel.
+--
+-- Emptied rather than deleted. The version stays in schema_migrations so a
+-- ledger that already records it stays valid, and so a database adopting the
+-- ledger needs no special case for a gap. The original statement is in git.
+--
+-- Declared `safe` because it now is: it touches nothing. See docs/DECISIONS.md,
+-- 2026-09-11.
+SELECT 1;

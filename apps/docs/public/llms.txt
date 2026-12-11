@@ -1,0 +1,25 @@
+# League.fun
+
+> Fantasy sports for crypto on Base and Solana. Players draft teams of coins, pay USDC entry fees on-chain, and claim prizes on-chain.
+
+The app is at https://league.fun. The player guide is at https://docs.league.fun.
+
+## Docs
+
+- [What League.fun is](https://docs.league.fun/guide/what-is-league-fun): the game in one page
+- [Leagues](https://docs.league.fun/guide/leagues): public and private leagues, joining, and cancellation
+- [Drafting your team](https://docs.league.fun/guide/drafting): five coins, a captain, and substitutes where a league allows them
+- [Scoring](https://docs.league.fun/guide/scoring): team performance, head-to-head matches, and final standings
+- [Prizes and claiming](https://docs.league.fun/guide/prizes-and-claiming): the prize split, the payout curve, and claiming
+- [Fees](https://docs.league.fun/guide/fees): entry fees, the protocol fee, referrals, and PRO
+- [On-chain and the Gateway](https://docs.league.fun/guide/on-chain): the contracts that hold the money
+- [FAQ](https://docs.league.fun/faq): common questions
+
+## Security
+
+- [security.txt](https://league.fun/.well-known/security.txt): the security contact (RFC 9116)
+- [Report a vulnerability](https://docs.league.fun/security): scope and how to report
+
+## Privacy
+
+- [Privacy policy](https://docs.league.fun/privacy): what League.fun stores, why, and for how long

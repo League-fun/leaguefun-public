@@ -1,0 +1,147 @@
+chain_sync_state.id boolean null=NO def=true
+chain_sync_state.last_processed_block bigint null=NO def=-
+chain_sync_state.updated_at timestamp with time zone null=NO def=CURRENT_TIMESTAMP
+coin_snapshots.coin_id text null=NO def=-
+coin_snapshots.coin_value numeric null=NO def=-
+coin_snapshots.time timestamp with time zone null=NO def=-
+contract_events.block_number bigint null=NO def=-
+contract_events.event_name text null=NO def=-
+contract_events.id uuid null=NO def=gen_random_uuid()
+contract_events.log_index bigint null=NO def=-
+contract_events.observed_at timestamp with time zone null=NO def=CURRENT_TIMESTAMP
+contract_events.payload jsonb null=NO def=-
+contract_events.tx_hash text null=NO def=-
+league_leaderboards.created_at timestamp with time zone null=NO def=CURRENT_TIMESTAMP
+league_leaderboards.id uuid null=NO def=gen_random_uuid()
+league_leaderboards.league_id text null=NO def=-
+league_leaderboards.lp_earned numeric null=NO def=0
+league_leaderboards.rank bigint null=NO def=-
+league_leaderboards.total_points numeric null=NO def=-
+league_leaderboards.user_id text null=NO def=-
+league_leaderboards.wallet_address text null=NO def=-
+league_participants.captain text null=NO def=-
+league_participants.joined_at timestamp with time zone null=NO def=CURRENT_TIMESTAMP
+league_participants.league_id text null=NO def=-
+league_participants.players ARRAY null=NO def=-
+league_participants.reserves ARRAY null=YES def=-
+league_participants.scoring_version smallint null=NO def=1
+league_participants.swap_events jsonb null=NO def='[]'::jsonb
+league_participants.user_id text null=NO def=-
+league_participants.wallet_address text null=NO def=-
+league_rewards.amount_bps bigint null=NO def=-
+league_rewards.amount_usdt text null=NO def=-
+league_rewards.block_number bigint null=YES def=-
+league_rewards.claimed boolean null=NO def=false
+league_rewards.claimed_at timestamp with time zone null=YES def=-
+league_rewards.claimed_tx_hash text null=YES def=-
+league_rewards.created_at timestamp with time zone null=NO def=CURRENT_TIMESTAMP
+league_rewards.id uuid null=NO def=gen_random_uuid()
+league_rewards.league_id text null=NO def=-
+league_rewards.user_id text null=NO def=-
+league_rewards.wallet_address text null=NO def=-
+leagues.contract_league_id bigint null=YES def=-
+leagues.creator_user_id text null=YES def=-
+leagues.end_time timestamp with time zone null=NO def=-
+leagues.enrollment_end timestamp with time zone null=NO def=-
+leagues.enrollment_start timestamp with time zone null=NO def=-
+leagues.entry_code text null=YES def=-
+leagues.entry_fee bigint null=NO def=-
+leagues.id uuid null=NO def=gen_random_uuid()
+leagues.league_type text null=NO def=-
+leagues.name text null=NO def=-
+leagues.prize_pool text null=NO def='0'::text
+leagues.start_time timestamp with time zone null=NO def=-
+leagues.super_subs boolean null=NO def=false
+leagues.supported_coins ARRAY null=NO def=-
+leagues.wave_id text null=YES def=-
+match_participants.captain text null=NO def=-
+match_participants.league_id text null=NO def=-
+match_participants.match_id text null=NO def=-
+match_participants.players ARRAY null=NO def=-
+match_participants.points numeric null=YES def=-
+match_participants.round_number bigint null=NO def=-
+match_participants.score numeric null=YES def=-
+match_participants.user_id text null=NO def=-
+matches.id uuid null=NO def=gen_random_uuid()
+matches.is_automatic_win boolean null=YES def=-
+matches.league_id text null=NO def=-
+matches.match_time timestamp with time zone null=NO def=-
+matches.round_number bigint null=NO def=-
+notifications.created_at timestamp with time zone null=NO def=CURRENT_TIMESTAMP
+notifications.id uuid null=NO def=gen_random_uuid()
+notifications.payload jsonb null=NO def='{}'::jsonb
+notifications.read_at timestamp with time zone null=YES def=-
+notifications.type text null=NO def=-
+notifications.user_id text null=NO def=-
+pending_league_participants.captain text null=NO def=-
+pending_league_participants.created_at timestamp with time zone null=NO def=CURRENT_TIMESTAMP
+pending_league_participants.league_id text null=NO def=-
+pending_league_participants.players ARRAY null=NO def=-
+pending_league_participants.reserves ARRAY null=YES def=-
+pending_league_participants.user_id text null=NO def=-
+pending_league_participants.wallet_address text null=NO def=-
+pending_leagues.created_at timestamp with time zone null=NO def=CURRENT_TIMESTAMP
+pending_leagues.creator_user_id text null=YES def=-
+pending_leagues.end_time timestamp with time zone null=NO def=-
+pending_leagues.enrollment_end timestamp with time zone null=NO def=-
+pending_leagues.enrollment_start timestamp with time zone null=NO def=-
+pending_leagues.entry_code text null=YES def=-
+pending_leagues.entry_fee bigint null=NO def=-
+pending_leagues.id uuid null=NO def=gen_random_uuid()
+pending_leagues.league_type text null=NO def=-
+pending_leagues.name text null=NO def=-
+pending_leagues.start_time timestamp with time zone null=NO def=-
+pending_leagues.super_subs boolean null=NO def=false
+pending_leagues.supported_coins ARRAY null=NO def=-
+pending_leagues.wave_id text null=YES def=-
+pending_pro_purchases.amount numeric null=YES def=-
+pending_pro_purchases.created_at timestamp with time zone null=YES def=-
+pending_pro_purchases.id uuid null=NO def=gen_random_uuid()
+pending_pro_purchases.user_id text null=YES def=-
+pending_pro_purchases.wallet_address text null=YES def=-
+pro_purchases.amount numeric null=YES def=-
+pro_purchases.block_number bigint null=YES def=-
+pro_purchases.id uuid null=NO def=gen_random_uuid()
+pro_purchases.purchased_at timestamp with time zone null=YES def=-
+pro_purchases.tx_hash text null=YES def=-
+pro_purchases.user_id text null=YES def=-
+pro_purchases.wallet_address text null=YES def=-
+referral_credits.amount_usdt bigint null=NO def=-
+referral_credits.created_at timestamp with time zone null=NO def=CURRENT_TIMESTAMP
+referral_credits.id uuid null=NO def=gen_random_uuid()
+referral_credits.league_id text null=NO def=-
+referral_credits.referee_user_id text null=NO def=-
+referral_credits.referrer_user_id text null=NO def=-
+referral_credits.split_bps bigint null=NO def=-
+users.claimed_at timestamp with time zone null=YES def=-
+users.claimed_badge USER-DEFINED null=YES def=-
+users.created_at timestamp with time zone null=NO def=-
+users.is_influencer_referrer boolean null=NO def=false
+users.last_claim_at timestamp with time zone null=YES def=-
+users.last_claim_tx_hash text null=YES def=-
+users.last_notified_streak bigint null=NO def=0
+users.leagues_lost bigint null=NO def=0
+users.leagues_won bigint null=NO def=0
+users.pfp_index bigint null=NO def=-
+users.privy_user_id text null=NO def=-
+users.pro_via_dev boolean null=NO def=false
+users.referral_code text null=YES def=-
+users.referral_earnings_claimed bigint null=NO def=0
+users.referral_earnings_pending bigint null=NO def=0
+users.referrer_user_id text null=YES def=-
+users.status text null=YES def=-
+users.updated_at timestamp with time zone null=NO def=-
+users.username text null=NO def=-
+users.xp numeric null=NO def=0
+vouchers.consumed_at timestamp with time zone null=YES def=-
+vouchers.deadline timestamp with time zone null=NO def=-
+vouchers.digest text null=NO def=-
+vouchers.expected_value text null=NO def=-
+vouchers.id uuid null=NO def=gen_random_uuid()
+vouchers.issued_at timestamp with time zone null=NO def=CURRENT_TIMESTAMP
+vouchers.league_id text null=YES def=-
+vouchers.nonce bigint null=NO def=-
+vouchers.privy_user_id text null=YES def=-
+vouchers.selector text null=NO def=-
+vouchers.signature text null=NO def=-
+vouchers.wallet_address text null=YES def=-

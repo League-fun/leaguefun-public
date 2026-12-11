@@ -1,0 +1,44 @@
+# One block per path. Pages keeps only the LAST block of a repeated path, so
+# a second `/*` block drops every header in the first; different paths merge
+# (`vite/headers.test.ts`).
+
+# Security headers for the player app (v1 PR #38, ported — sweep item on
+# the mini-app critical path).
+#
+# No frame-ancestors CSP until the mini app's frame origins are confirmed
+# (docs/DECISIONS.md, 2026-11-02; issue #459). When it returns, it must allow every
+# Farcaster client that frames the app — never 'self'/DENY — and each partner
+# origin from docs/INTEGRATING.md by name; a wildcard would let any site frame
+# the money UI.
+#
+# A full default-src CSP is deliberately not set yet: the wallet SDKs (Privy
+# iframe/popups) need a curated allowlist first — do that as its own change,
+# starting with Content-Security-Policy-Report-Only.
+#
+# COOP is same-origin-allow-popups, not same-origin: Privy's OAuth flow opens
+# a popup that must keep its opener reference to complete login.
+#
+# camera: the card payment widget's frame (crypto-js.stripe.com) asks for the
+# camera for identity checks. The page's own camera stays off, and so does any
+# other origin's (docs/CARD-ONRAMP.md, "Payment widget").
+#
+# Document-Policy: without it the JS Self-Profiling API is unavailable, and
+# Sentry's `browserProfilingIntegration` collects nothing. It lets the page
+# profile itself only, and sends nothing anywhere but our own Sentry ingest.
+/*
+  Strict-Transport-Security: max-age=15552000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Permissions-Policy: camera=("https://crypto-js.stripe.com" "https://*.stripe.com"), microphone=(), geolocation=()
+  Document-Policy: js-profiling
+
+# Lets Cloudflare's edge serve the hashed chunks itself. Without it the edge
+# asks Pages again on every request (`cf-cache-status: REVALIDATED`).
+#
+# One hour, and no `immutable` for browsers: `_redirects` answers a chunk name
+# a deploy removed with index.html and HTTP 200, cached under the chunk's name.
+# A revert brings that name back, and a long TTL would keep serving HTML as
+# JavaScript after it. `lib/staleBuild.ts` cannot clear an HTTP cache.
+/assets/*
+  Cloudflare-CDN-Cache-Control: public, max-age=3600

@@ -1,0 +1,11 @@
+# Security headers for the admin app — stricter than the player app on
+# purpose: nothing may ever frame the admin panel, and there is no OAuth
+# popup flow here, so COOP can take its strongest value.
+/*
+  Strict-Transport-Security: max-age=15552000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+  Cross-Origin-Opener-Policy: same-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

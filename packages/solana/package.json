@@ -1,0 +1,31 @@
+{
+  "name": "@leaguefun/solana",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "sh scripts/build.sh",
+    "build:devnet": "sh scripts/build-cluster.sh devnet",
+    "build:mainnet": "sh scripts/build-cluster.sh mainnet",
+    "check": "cargo fmt --all --check && cargo clippy --workspace --all-targets --all-features --locked -- -D warnings && tsc --noEmit && biome check . && sh scripts/test.sh",
+    "dev": "sh scripts/local-validator.sh",
+    "deploy:cluster": "node scripts/deploy-cluster.ts",
+    "deploy:local": "sh scripts/deploy-local.sh",
+    "prepare:local-stack": "node scripts/prepare-local-stack.ts",
+    "test": "sh scripts/test.sh",
+    "test:guards": "vitest run tests/deployment-guards.test.ts",
+    "test:security": "node tests/rpc-reachability.cjs && node ../../dev/solana-js-dependencies-test.cjs"
+  },
+  "devDependencies": {
+    "@anchor-lang/core": "1.2.0",
+    "@noble/hashes": "1.8.0",
+    "@solana-program/token": "0.9.0",
+    "@solana/kit": "5.5.1",
+    "@solana/web3.js": "1.99.0",
+    "@types/bn.js": "5.2.0",
+    "@types/node": "26.6.11",
+    "typescript": "6.0.3",
+    "viem": "2.58.7",
+    "vitest": "5.1.2"
+  },
+  "license": "BUSL-1.1"
+}

@@ -1,0 +1,14 @@
+{
+  "name": "@leaguefun/contracts",
+  "private": true,
+  "scripts": {
+    "check": "forge build && pnpm ops:test && forge test",
+    "test": "pnpm ops:test && forge test",
+    "build": "forge build",
+    "ops:test": "python3 -B -m unittest discover -s script/ops/tests -p 'test_*.py'",
+    "test:cov": "./scripts/check-coverage.sh",
+    "baseline:base": "bash script/ops/verify-base-mainnet-baseline.sh",
+    "rehearse:base:fork": "bash script/ops/rehearse-base-mainnet-fork.sh"
+  },
+  "license": "BUSL-1.1"
+}

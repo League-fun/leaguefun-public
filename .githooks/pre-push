@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Local signoff: the same command CI runs, before anything leaves this machine.
+# CI runs exactly `pnpm check`; this hook runs exactly `pnpm check`. They can
+# never disagree — that is the whole policy (root CLAUDE.md).
+#
+# It runs in the `tools` container rather than on the host, because the stack is
+# containerized and Docker is the only prerequisite: on a machine with no host
+# Node or Go, a hook that shelled out to `pnpm` directly would fail every push.
+# Same command, same pinned toolchain as CI — that is the point of running it in
+# the image whose versions are read from .nvmrc and go.mod.
+#
+# This hook is deliberately the FAST core only. The full signoff — all six CI
+# jobs plus the end-to-end suite, which CI cannot run — is `dev/ci-local.sh`,
+# and it is what to run before opening a PR. A push is cheap to repeat; a PR
+# built on an unverified money path is not.
+#
+# First push after a fresh clone builds the image AND installs the workspace,
+# which takes a while. Every push after that reuses both.
+#
+# Escape hatch for genuine emergencies (CI still catches it):
+#   SKIP_SIGNOFF=1 git push
+set -euo pipefail
+
+if [ "${SKIP_SIGNOFF:-0}" = "1" ]; then
+  echo "[signoff] SKIPPED via SKIP_SIGNOFF=1 — CI will still run the same check." >&2
+  exit 0
+fi
+
+cd "$(git rev-parse --show-toplevel)"
+
+# shellcheck source=dev/lib/container.sh
+. dev/lib/container.sh
+lf_export_git_common_dir || true
+
+if ! docker info >/dev/null 2>&1; then
+  echo "[signoff] the docker daemon is not running — start Docker Desktop, or push with SKIP_SIGNOFF=1 and let CI check it." >&2
+  exit 1
+fi
+
+# A new worktree's first push otherwise compiles the Solana workspace and the
+# contracts from cold (dev/lib/host-gate.sh).
+# shellcheck source=dev/lib/host-gate.sh
+. dev/lib/host-gate.sh
+lf_seed_stack_caches
+
+# One container: the install, the bindings, then `pnpm check`. Each container
+# start costs seconds, and the first two steps skip themselves once warm.
+docker compose -f dev/compose.yaml run --rm \
+  -e LF_HOST_UID="$(id -u)" -e LF_HOST_GID="$(id -g)" \
+  tools dev/pre-push-check.sh
+echo "[signoff] green — pushing."

@@ -1,0 +1,39 @@
+<svg width="640" height="640" viewBox="-75 136 640 640" fill="none" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<title>Football pitch markings, portrait</title>
+<!--
+  The phone's pitch. The SAME path as pitch.svg, rotated a quarter turn, so
+  the goals face up and down and the halfway line is horizontal - which is
+  also the order the formation runs in: captain at the top, the starters
+  across the middle, the bench along the bottom.
+
+  It exists because pitch.svg is 913x491 and carries
+  preserveAspectRatio="none", and the phone's pitch box is SQUARE. That
+  stretched the landscape drawing by 1.86x: the centre circle rendered as a
+  tall ellipse and the goal arcs as ovals. Reported by the owner.
+
+  Three decisions, each about keeping the geometry honest:
+
+  ROTATED, not redrawn. `translate(491 0) rotate(90)` is exact, so this is
+  the legacy drawing to the unit - there is no second set of proportions
+  that could drift from the one pitch.svg holds.
+
+  A SQUARE viewBox, so a square box scales x and y by the same factor and
+  the centre circle is finally a circle.
+
+  The window is WIDER than the 491-unit drawing and centred on it
+  (-75 136 640 640). Framing it tight to the drawing filled the box with
+  centre circle and pushed the penalty areas off the top and bottom; the
+  75 units of margin either side pull the whole pitch into view - both
+  penalty-area lines, both goal arcs, the halfway line, and touchlines that
+  sit just outside the starters row rather than under it.
+
+  Everything else - the colour, the stroke opacity, the non-scaling stroke -
+  is pitch.svg's, and the note there about #7E0EFF tracking lf-brand applies
+  to this file too.
+
+  NB: no double-hyphen may appear anywhere in this comment.
+-->
+<g transform="translate(491 0) rotate(90)">
+<path d="M880.774 124.484L849.535 3.99512C848.963 1.78992 846.973 0.25 844.695 0.25H67.4773C65.1992 0.25 63.2091 1.78992 62.6373 3.99512L31.3977 124.484M880.774 124.484L911.761 243.995C911.974 244.818 911.974 245.682 911.761 246.505L880.774 366.016M880.774 124.484C829.187 138.748 791.195 187.411 791.195 245.25C791.195 303.089 829.187 351.752 880.774 366.016M880.774 366.016L849.535 486.505C848.963 488.71 846.973 490.25 844.695 490.25H67.4773C65.1992 490.25 63.2091 488.71 62.6373 486.505L31.3977 366.016M31.3977 366.016L0.411298 246.505C0.197919 245.682 0.197918 244.818 0.411297 243.995L31.3977 124.484M31.3977 366.016C82.9852 351.752 120.977 303.089 120.977 245.25C120.977 187.411 82.9852 138.748 31.3977 124.484M456.569 0.25V490.25M226.393 0.25V490.25M686.746 0.25V490.25M581.828 245.25C581.828 315.942 525.751 373.25 456.575 373.25C387.4 373.25 331.322 315.942 331.322 245.25C331.322 174.558 387.4 117.25 456.575 117.25C525.751 117.25 581.828 174.558 581.828 245.25Z" fill="none" stroke="#7E0EFF" stroke-opacity="0.55" stroke-width="1" vector-effect="non-scaling-stroke"/>
+</g>
+</svg>

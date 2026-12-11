@@ -1,0 +1,20 @@
+{
+	"tasks": {
+		"e2e": "deno run -A src/e2e_run.ts",
+		"api": "deno test -A --filter=API src/",
+		"scheduler": "deno test -A --filter=Scheduler src/",
+		"matchmaking": "deno run -A src/matchmaking.ts",
+		"dev": "deno run -A src/dev.ts",
+		"playseed": "deno run -A src/playseed.ts",
+		"dev:multi": "deno run -A src/dev.ts MULTI"
+	},
+	"imports": {
+		"@db/postgres": "jsr:@db/postgres@^0.19.5",
+		"@solana/addresses": "npm:@solana/addresses@5.5.1",
+		"@std/assert": "jsr:@std/assert@^1.0.18",
+		"@std/http": "jsr:@std/http@^1.0.24",
+		"ethers": "npm:ethers@^6"
+	},
+	"unstable": ["sloppy-imports"],
+	"lock": { "frozen": true }
+}

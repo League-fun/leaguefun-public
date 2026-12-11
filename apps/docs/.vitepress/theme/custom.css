@@ -1,0 +1,81 @@
+/*
+ * Re-skins VitePress' default theme with League.fun's own tokens instead of
+ * a hand-rolled one. tokens.css (imported by theme/index.ts before this
+ * file) defines every --lf-* value; this file only maps VitePress' own
+ * custom properties onto them; it introduces no new colors of its own
+ * (CLAUDE.md invariant 3: no hex colors outside packages/tokens).
+ *
+ * `:root, html.dark` together (not `:root` and a separate `.dark` block):
+ * League.fun ships one theme — tokens.css's own header calls the dark brand
+ * palette "the product's identity" — so light and dark resolve to the same
+ * values. `html.dark` also outranks VitePress' own `.dark`-scoped rules on
+ * specificity, so this wins regardless of CSS load order.
+ */
+
+:root,
+html.dark {
+  /* Surfaces */
+  --vp-c-bg: var(--lf-bg);
+  --vp-c-bg-alt: var(--lf-bg-deep);
+  --vp-c-bg-elv: var(--lf-surface-raised);
+  --vp-c-bg-soft: var(--lf-surface);
+
+  /* Text */
+  --vp-c-text-1: var(--lf-text);
+  --vp-c-text-2: var(--lf-text-secondary);
+  --vp-c-text-3: var(--lf-text-muted);
+
+  /* Borders */
+  --vp-c-border: var(--lf-line-strong);
+  --vp-c-divider: var(--lf-line);
+  --vp-c-gutter: var(--lf-line);
+
+  /* Brand (links, active nav, hero accents) */
+  --vp-c-brand-1: var(--lf-accent);
+  --vp-c-brand-2: var(--lf-accent-bright);
+  --vp-c-brand-3: var(--lf-accent);
+  --vp-c-brand-soft: var(--lf-accent-soft);
+
+  --vp-c-default-1: var(--lf-text);
+  --vp-c-default-soft: var(--lf-surface-bright);
+
+  --vp-c-danger-1: var(--lf-danger);
+  --vp-c-danger-soft: var(--lf-danger-soft);
+  --vp-c-warning-1: var(--lf-warn);
+  --vp-c-tip-1: var(--lf-accent);
+
+  /* Buttons (the hero's "brand" action button) */
+  --vp-button-brand-bg: var(--lf-accent);
+  --vp-button-brand-text: var(--lf-text-inverse);
+  --vp-button-brand-hover-bg: var(--lf-accent-bright);
+  --vp-button-brand-hover-text: var(--lf-text-inverse);
+  --vp-button-brand-border: transparent;
+
+  /* Type */
+  --vp-font-family-base: var(--lf-font-body);
+  --vp-font-family-mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
+
+  /* Hero name gradient — same accent the app itself uses for its wordmark. */
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(
+    120deg,
+    var(--lf-accent) 30%,
+    var(--lf-accent-bright)
+  );
+}
+
+/*
+ * League.fun ships one theme, so the light/dark switch has nothing to
+ * switch. Hidden rather than wired to a second palette nobody asked for.
+ *
+ * `!important` earns its keep here: VitePress' own rule for this class is a
+ * Vue SCOPED style, compiled to `.VPSwitchAppearance[data-v-<hash>]`. The
+ * attribute selector outweighs a plain class every time, load order or not,
+ * and the hash is build output — nothing here can target it back. Verified
+ * by building and reading the rendered page: without `!important` the button
+ * still rendered (`display: block`, computed).
+ */
+.VPSwitchAppearance {
+  /* biome-ignore lint/complexity/noImportantStyles: only lever that beats a Vue scoped-style attribute selector; see comment above. */
+  display: none !important;
+}

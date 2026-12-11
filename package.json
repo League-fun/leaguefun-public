@@ -1,0 +1,23 @@
+{
+  "name": "leaguefun",
+  "private": true,
+  "packageManager": "pnpm@12.24.0",
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "check": "turbo run check --concurrency=3",
+    "test": "turbo run test",
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "prepare": "git config core.hooksPath .githooks || echo 'warning: could not set core.hooksPath — the pre-push signoff gate is NOT installed' >&2",
+    "knip": "knip",
+    "test:cov": "turbo run test:cov --concurrency=3"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.4",
+    "knip": "6.49.0",
+    "turbo": "^2.10.12"
+  },
+  "license": "BUSL-1.1"
+}

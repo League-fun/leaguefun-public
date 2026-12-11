@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- viewport-fit=cover is what makes env(safe-area-inset-*) non-zero on a
+         notched iPhone; without it the bottom tab bar sits under the home
+         indicator. No maximum-scale/user-scalable=no: pinch-zoom is an
+         accessibility requirement, not a nuisance. -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <!-- A placeholder, and deliberately not the real copy. `vite/pageMeta.ts`
+         STRIPS this title and inserts the route's own (plus a description, a
+         canonical link and every og:*/twitter:*/fc:* tag) at build time and
+         again per request — so the full sentence written here was dead text
+         that looked authoritative. The words live in edge/brand.ts. -->
+    <title>League.fun</title>
+
+    <!-- Matches --lf-bg-deep. Colors the browser chrome on Android and the
+         status bar area in a standalone iOS install. -->
+    <meta name="theme-color" content="#0a0015" />
+    <meta name="color-scheme" content="dark" />
+
+    <!-- iOS home-screen install. Safari ignores the web manifest for these:
+         it needs its own meta tags and an opaque apple-touch-icon. -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="League.fun" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <!-- The tab icon is the file the v1 site serves, so both sites show one
+         mark. -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Brand faces are self-hosted (public/fonts, declared in src/fonts.css):
+         no third-party request on the critical path, and the service worker
+         precaches them so an installed PWA renders correctly offline.
+         Preloaded because headings are above the fold on every route. -->
+    <link
+      rel="preload"
+      href="/fonts/space-grotesk-latin-var.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/unbounded-latin-var.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>League.fun — Under Maintenance</title>
+    <meta
+      name="description"
+      content="We're making League.fun better. Leagues, teams and balances are all safe. Back soon."
+    />
+    <meta name="robots" content="noindex" />
+    <!-- Return the player when maintenance ends. /maintenance is the one path
+         the web app's service worker sends to the network, so while maintenance
+         is on the edge redirects it straight back here, and after it the app
+         sends it home. The deploy writes the web origin in place of
+         __WEB_ORIGIN__ (dev/maintenance-stage.sh). -->
+    <meta http-equiv="refresh" content="90;url=__WEB_ORIGIN__/maintenance" />
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+
+    <!-- Same type stack as the app (Unbounded for headings, Space Grotesk for
+         body), but self-hosted: the page must render identically with no
+         network access and no third-party requests. -->
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="./assets/fonts/space-grotesk-latin.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="./assets/fonts/unbounded-latin.woff2"
+      crossorigin
+    />
+
+    <meta property="og:title" content="League.fun — Taking a quick timeout." />
+    <meta
+      property="og:description"
+      content="We're making League.fun better. Leagues, teams and balances are all safe. Back soon."
+    />
+    <meta property="og:type" content="website" />
+
+    <style>
+      /* Self-hosted fonts. Both families are variable, so one file per subset
+         covers the whole weight range — hence the `font-weight` ranges below. */
+      @font-face {
+        font-family: "Space Grotesk";
+        font-style: normal;
+        font-weight: 300 700;
+        font-display: swap;
+        src: url("./assets/fonts/space-grotesk-latin.woff2") format("woff2");
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+          U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+          U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+
+      @font-face {
+        font-family: "Space Grotesk";
+        font-style: normal;
+        font-weight: 300 700;
+        font-display: swap;
+        src: url("./assets/fonts/space-grotesk-latin-ext.woff2") format("woff2");
+        unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7,
+          U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+          U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+          U+A720-A7FF;
+      }
+
+      @font-face {
+        font-family: "Unbounded";
+        font-style: normal;
+        font-weight: 400 700;
+        font-display: swap;
+        src: url("./assets/fonts/unbounded-latin.woff2") format("woff2");
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+          U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+          U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+
+      @font-face {
+        font-family: "Unbounded";
+        font-style: normal;
+        font-weight: 400 700;
+        font-display: swap;
+        src: url("./assets/fonts/unbounded-latin-ext.woff2") format("woff2");
+        unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7,
+          U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+          U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+          U+A720-A7FF;
+      }
+
+      /* Platform design tokens (mirrors project - new/tailwind.css) */
+      :root {
+        --bkg: #100118;
+        --button: #7b00ff;
+        --button-secondary: #160426;
+        --accent: #8de529;
+        --accent-soft: #cfff99;
+        --glow: 0px 0px 6.6px 0px rgba(123, 0, 255, 1);
+        --linear-with-bordo: rgba(255, 255, 255, 0.1);
+        --text-base: #ffffff;
+        --text-muted: rgba(255, 255, 255, 0.72);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+        background: var(--bkg);
+        color: var(--text-base);
+        font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 16px;
+        position: relative;
+        isolation: isolate;
+      }
+
+      /* Blurred hero background + tint — same treatment as the invite gate. */
+      .bg-layer,
+      .bg-tint {
+        position: fixed;
+        inset: 0;
+        z-index: -2;
+      }
+
+      .bg-layer {
+        background-image: url("./assets/background.webp");
+        background-position: center;
+        background-size: cover;
+        background-repeat: no-repeat;
+        filter: blur(6px);
+        transform: scale(1.06);
+      }
+
+      .bg-tint {
+        z-index: -1;
+        background: radial-gradient(
+            62.94% 77% at 50% -10%,
+            rgba(119, 4, 227, 0.35) 0%,
+            rgba(16, 1, 24, 0.85) 74.39%
+          ),
+          rgba(16, 1, 24, 0.68);
+      }
+
+      .shell {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 720px;
+        text-align: center;
+        animation: fade-up 0.9s ease forwards;
+      }
+
+      .logo {
+        width: auto;
+        height: 76px;
+        max-width: 88%;
+        margin: 0 auto 34px;
+        display: block;
+      }
+
+      /* Glass panel — radial purple wash + blur, matching the league card glass. */
+      .panel {
+        border-radius: 24px;
+        border: 1px solid var(--linear-with-bordo);
+        background: radial-gradient(
+          62.94% 77% at 50% -17.67%,
+          rgba(119, 4, 227, 0.3) 0%,
+          rgba(24, 17, 33, 0.55) 74.39%
+        );
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+        padding: 44px 34px 40px;
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 7px 16px;
+        border-radius: 999px;
+        border: 1px solid rgba(141, 229, 41, 0.35);
+        background: rgba(141, 229, 41, 0.08);
+        color: var(--accent);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        margin-bottom: 26px;
+      }
+
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 10px rgba(141, 229, 41, 0.9);
+        animation: pulse 1.8s ease-in-out infinite;
+      }
+
+      h1 {
+        margin: 0 0 18px;
+        font-family: "Unbounded", system-ui, sans-serif;
+        font-size: clamp(24px, 5.2vw, 40px);
+        font-weight: 600;
+        line-height: 1.16;
+        text-transform: uppercase;
+        color: var(--text-base);
+      }
+
+      h1 .accent {
+        color: var(--accent);
+      }
+
+      .lead {
+        margin: 0 auto 14px;
+        max-width: 46ch;
+        font-size: clamp(15px, 2.2vw, 18px);
+        font-weight: 300;
+        line-height: 1.6;
+        color: var(--text-muted);
+      }
+
+      /* Indeterminate progress rail — signals work in progress, not a countdown. */
+      .rail {
+        position: relative;
+        width: min(320px, 100%);
+        height: 4px;
+        margin: 32px auto 4px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.1);
+        overflow: hidden;
+      }
+
+      .rail::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        width: 38%;
+        border-radius: 999px;
+        background: linear-gradient(
+          90deg,
+          rgba(123, 0, 255, 0) 0%,
+          var(--button) 35%,
+          var(--accent) 100%
+        );
+        animation: slide 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        margin-top: 34px;
+      }
+
+      /* Platform primary CTA — hex-clipped lime button. */
+      .premium-cta-button {
+        position: relative;
+        height: 46px;
+        padding: 0 26px;
+        font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+        font-size: 12.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #0b0b10;
+        background: radial-gradient(circle at 35% 35%, var(--accent-soft) 15%, var(--accent) 80%);
+        clip-path: polygon(0% 50%, 10% 0%, 90% 0%, 100% 50%, 90% 100%, 10% 100%);
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+        border: 0;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+      }
+
+      .premium-cta-button::before {
+        content: "";
+        position: absolute;
+        inset: 1px;
+        background: linear-gradient(180deg, rgba(11, 11, 16, 0.18), rgba(11, 11, 16, 0));
+        box-shadow: inset 0 0 0 1px rgba(11, 11, 16, 0.25);
+        clip-path: polygon(0% 50%, 10% 0%, 90% 0%, 100% 50%, 90% 100%, 10% 100%);
+        pointer-events: none;
+      }
+
+      .premium-cta-button:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.05) saturate(1.1);
+      }
+
+      .premium-cta-button:active {
+        transform: translateY(0);
+        filter: brightness(0.98);
+      }
+
+      .retry-link {
+        color: var(--text-muted);
+        font-size: 12.5px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+
+      .retry-link:hover {
+        color: var(--text-base);
+      }
+
+      .premium-cta-button:focus-visible {
+        outline: 2px solid rgba(124, 255, 0, 0.9);
+        outline-offset: 3px;
+      }
+
+      footer {
+        position: relative;
+        z-index: 1;
+        margin-top: 30px;
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.34);
+        text-align: center;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.45;
+          transform: scale(0.82);
+        }
+      }
+
+      @keyframes slide {
+        0% {
+          transform: translateX(-100%);
+        }
+        100% {
+          transform: translateX(365%);
+        }
+      }
+
+      @keyframes fade-up {
+        from {
+          opacity: 0;
+          transform: translateY(18px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .logo {
+          height: 54px;
+          margin-bottom: 26px;
+        }
+
+        .panel {
+          padding: 34px 22px 32px;
+          border-radius: 20px;
+        }
+
+        .premium-cta-button {
+          height: 44px;
+          font-size: 12px;
+          width: 100%;
+          max-width: 280px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .shell,
+        .status-dot,
+        .rail::after {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="bg-layer" aria-hidden="true"></div>
+    <div class="bg-tint" aria-hidden="true"></div>
+
+    <main class="shell">
+      <img class="logo" src="./assets/logo.svg" alt="League.fun" />
+
+      <section class="panel">
+        <span class="status-pill">
+          <span class="status-dot" aria-hidden="true"></span>
+          Maintenance in progress
+        </span>
+
+        <h1>Taking a quick <span class="accent">timeout.</span></h1>
+
+        <p class="lead">
+          We're making League.fun better.<br />
+          Leagues, teams and balances are all safe. Back soon.
+        </p>
+
+        <div class="rail" role="progressbar" aria-label="Maintenance in progress"></div>
+
+        <div class="actions">
+          <a class="premium-cta-button" href="https://x.com/Leaguedotfun" target="_blank" rel="noopener noreferrer">
+            Follow for updates
+          </a>
+          <a class="retry-link" href="__WEB_ORIGIN__/maintenance">Back to League.fun</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>© League.fun — Fantasy Football meets crypto</footer>
+  </body>
+</html>

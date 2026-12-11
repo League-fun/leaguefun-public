@@ -1,0 +1,822 @@
+===== columns (table.column|type|notnull) =====
+admin_audit_log.action|text|true
+admin_audit_log.admin_name|text|true
+admin_audit_log.created_at|timestamp with time zone|true
+admin_audit_log.detail|text|false
+admin_audit_log.id|uuid|true
+admin_audit_log.target_user_id|text|false
+admin_audit_log.target_username|text|false
+admin_sessions.admin_user_id|uuid|true
+admin_sessions.created_at|timestamp with time zone|true
+admin_sessions.created_ip|text|true
+admin_sessions.expires_at|timestamp with time zone|true
+admin_sessions.token_hash|text|true
+admin_sessions.totp_verified|boolean|true
+admin_users.created_at|timestamp with time zone|true
+admin_users.disabled_at|timestamp with time zone|false
+admin_users.email|text|true
+admin_users.id|uuid|true
+admin_users.password_hash|text|true
+admin_users.password_rotated_at|timestamp with time zone|false
+admin_users.totp_enrolled_at|timestamp with time zone|false
+admin_users.totp_last_step|bigint|false
+admin_users.totp_secret_enc|text|false
+bot_allocations.competition_id|uuid|true
+bot_allocations.game_mode|text|true
+bot_allocations.target_count|integer|true
+bot_allocations.updated_at|timestamp with time zone|true
+bot_allocations.updated_by|text|true
+bot_entries.bot_user_id|text|true
+bot_entries.competition_id|uuid|true
+bot_entries.game_mode|text|true
+bot_entries.join_at|timestamp with time zone|true
+bot_entries.joined_at|timestamp with time zone|false
+chain_deployments.configuration_address|bytea|false
+chain_deployments.created_at|timestamp with time zone|true
+chain_deployments.evidence_kind|text|true
+chain_deployments.evidence_path|text|false
+chain_deployments.execution_address|bytea|true
+chain_deployments.family|smallint|true
+chain_deployments.id|text|true
+chain_deployments.manifest_path|text|true
+chain_deployments.network_identity|bytea|true
+chain_deployments.registry_key|text|true
+chain_deployments.supersedes_id|text|false
+chain_sync_state.id|boolean|true
+chain_sync_state.last_processed_block|bigint|true
+chain_sync_state.updated_at|timestamp with time zone|true
+coin_snapshots.coin_id|text|true
+coin_snapshots.coin_value|double precision|true
+coin_snapshots.time|timestamp with time zone|true
+contract_events.block_number|bigint|true
+contract_events.event_name|text|true
+contract_events.id|uuid|true
+contract_events.log_index|integer|true
+contract_events.observed_at|timestamp with time zone|true
+contract_events.payload|jsonb|true
+contract_events.tx_hash|text|true
+deployment_cursors.deployment_id|text|true
+deployment_cursors.last_processed_height|numeric(20,0)|true
+deployment_cursors.processed_through|timestamp with time zone|false
+deployment_cursors.updated_at|timestamp with time zone|true
+discord_posts.created_at|timestamp with time zone|true
+discord_posts.kind|text|true
+discord_posts.league_id|uuid|true
+discord_posts.message_id|text|false
+discord_posts.round|bigint|true
+invite_voids.evidence|jsonb|true
+invite_voids.friend_user_id|text|true
+invite_voids.overridden_at|timestamp with time zone|false
+invite_voids.overridden_by|text|true
+invite_voids.reason|text|true
+invite_voids.voided_at|timestamp with time zone|true
+kpi_cursors.key|text|true
+kpi_cursors.updated_at|timestamp with time zone|true
+kpi_cursors.value|text|true
+kpi_days.computed_at|timestamp with time zone|true
+kpi_days.day|date|true
+kpi_days.missing|jsonb|true
+kpi_days.row|jsonb|true
+kpi_recompute_requests.error|text|true
+kpi_recompute_requests.finished_at|timestamp with time zone|false
+kpi_recompute_requests.from_day|date|true
+kpi_recompute_requests.id|uuid|true
+kpi_recompute_requests.requested_at|timestamp with time zone|true
+kpi_recompute_requests.requested_by|text|true
+kpi_recompute_requests.started_at|timestamp with time zone|false
+kpi_recompute_requests.to_day|date|true
+kpi_transfers.amount|bigint|true
+kpi_transfers.block_time|timestamp with time zone|true
+kpi_transfers.counterparty|text|true
+kpi_transfers.direction|text|true
+kpi_transfers.family|smallint|true
+kpi_transfers.idx|integer|true
+kpi_transfers.tx_id|text|true
+kpi_transfers.user_id|text|true
+kpi_transfers.wallet|text|true
+kpi_wallet_sync.error|text|true
+kpi_wallet_sync.synced_at|timestamp with time zone|true
+kpi_wallet_sync.user_id|text|true
+kpi_wallets.address|text|true
+kpi_wallets.family|smallint|true
+kpi_wallets.pay_only|boolean|true
+kpi_wallets.synced_at|timestamp with time zone|true
+kpi_wallets.user_id|text|true
+league_applications.application_id|bytea|true
+league_applications.created_at|timestamp with time zone|true
+league_applications.deployment_id|text|true
+league_applications.id|uuid|true
+league_applications.league_id|uuid|true
+league_applications.user_id|text|true
+league_applications.voucher_expires_at|timestamp with time zone|true
+league_applications.voucher_referral_bps|integer|true
+league_applications.voucher_referrer|bytea|false
+league_applications.wallet_address|text|true
+league_cancel_requests.deployment_id|text|true
+league_cancel_requests.league_id|uuid|true
+league_cancel_requests.native_league_reference|bytea|true
+league_cancel_requests.requested_at|timestamp with time zone|true
+league_cancel_requests.requested_by|text|true
+league_leaderboards.created_at|timestamp with time zone|true
+league_leaderboards.id|uuid|true
+league_leaderboards.league_id|uuid|true
+league_leaderboards.lp_earned|numeric(20,4)|true
+league_leaderboards.multiplier|numeric(6,4)|true
+league_leaderboards.rank|integer|true
+league_leaderboards.total_points|real|true
+league_leaderboards.user_id|text|true
+league_leaderboards.wallet_address|text|true
+league_participants.captain|text|true
+league_participants.discord_user_id|text|false
+league_participants.joined_at|timestamp with time zone|true
+league_participants.league_id|uuid|true
+league_participants.players|text[]|true
+league_participants.reserves|text[]|false
+league_participants.revealed_at|timestamp with time zone|false
+league_participants.scoring_version|smallint|true
+league_participants.short_coins|text[]|true
+league_participants.swap_events|jsonb|true
+league_participants.user_id|text|true
+league_participants.wallet_address|text|true
+league_rewards.amount_bps|integer|true
+league_rewards.amount_usdt|numeric(78,0)|true
+league_rewards.block_number|bigint|false
+league_rewards.claimed_at|timestamp with time zone|false
+league_rewards.claimed_tx_hash|text|false
+league_rewards.claimed|boolean|true
+league_rewards.created_at|timestamp with time zone|true
+league_rewards.gateway_address|text|false
+league_rewards.id|uuid|true
+league_rewards.league_id|uuid|true
+league_rewards.user_id|text|true
+league_rewards.wallet_address|text|true
+leagues.announce_at|timestamp with time zone|false
+leagues.announced_at|timestamp with time zone|false
+leagues.cancelled_at|timestamp with time zone|false
+leagues.contract_league_id|bigint|false
+leagues.creator_user_id|text|false
+leagues.deployment_id|text|true
+leagues.discord_channel_id|text|false
+leagues.discord_guild_id|text|false
+leagues.discord_guild_name|text|false
+leagues.discord_invite_url|text|false
+leagues.discord_role_ids|text[]|true
+leagues.discord_role_names|text[]|true
+leagues.end_time|timestamp with time zone|true
+leagues.enrollment_end|timestamp with time zone|true
+leagues.enrollment_start|timestamp with time zone|true
+leagues.entry_code|text|false
+leagues.entry_fee|integer|true
+leagues.fixed_prize_split_bps|integer[]|true
+leagues.hidden|boolean|true
+leagues.id|uuid|true
+leagues.league_type|text|true
+leagues.min_xp|bigint|true
+leagues.name|text|true
+leagues.native_league_reference|bytea|false
+leagues.payout_alpha_bps|bigint|true
+leagues.prize_pool|text|true
+leagues.round_duration_ns|bigint|true
+leagues.schedule_job_id|uuid|false
+leagues.scheduled_fire_at|timestamp with time zone|false
+leagues.settlement_mode|smallint|false
+leagues.sponsor_amount_usdt|integer|true
+leagues.sponsor_requested_usdt|integer|true
+leagues.sponsor_settled_at|timestamp with time zone|false
+leagues.start_time|timestamp with time zone|true
+leagues.super_subs|boolean|true
+leagues.supported_coins|text[]|true
+leagues.unlisted|boolean|true
+leagues.wave_id|uuid|false
+leagues.winner_share_bps|bigint|true
+match_participants.captain|text|true
+match_participants.league_id|uuid|true
+match_participants.match_id|uuid|true
+match_participants.players|text[]|true
+match_participants.points|real|false
+match_participants.round_number|integer|true
+match_participants.score|double precision|false
+match_participants.short_coins|text[]|true
+match_participants.user_id|text|true
+matches.id|uuid|true
+matches.is_automatic_win|boolean|false
+matches.league_id|uuid|true
+matches.match_time|timestamp with time zone|true
+matches.round_number|integer|true
+notification_preferences.push_enabled|boolean|true
+notification_preferences.type|text|true
+notification_preferences.updated_at|timestamp with time zone|true
+notification_preferences.user_id|text|true
+notifications.created_at|timestamp with time zone|true
+notifications.id|uuid|true
+notifications.payload|jsonb|true
+notifications.read_at|timestamp with time zone|false
+notifications.type|text|true
+notifications.user_id|text|true
+pending_league_participants.captain|text|true
+pending_league_participants.created_at|timestamp with time zone|true
+pending_league_participants.discord_user_id|text|false
+pending_league_participants.league_id|uuid|true
+pending_league_participants.players|text[]|true
+pending_league_participants.reserves|text[]|false
+pending_league_participants.short_coins|text[]|true
+pending_league_participants.user_id|text|true
+pending_league_participants.voucher_signed_at|timestamp with time zone|true
+pending_league_participants.wallet_address|text|true
+pending_leagues.announce_at|timestamp with time zone|false
+pending_leagues.created_at|timestamp with time zone|true
+pending_leagues.creator_user_id|text|false
+pending_leagues.creator_wallet|text|false
+pending_leagues.deployment_id|text|false
+pending_leagues.discord_channel_id|text|false
+pending_leagues.discord_guild_id|text|false
+pending_leagues.discord_guild_name|text|false
+pending_leagues.discord_invite_url|text|false
+pending_leagues.discord_role_ids|text[]|true
+pending_leagues.discord_role_names|text[]|true
+pending_leagues.end_time|timestamp with time zone|true
+pending_leagues.enrollment_end|timestamp with time zone|true
+pending_leagues.enrollment_start|timestamp with time zone|true
+pending_leagues.entry_code|text|false
+pending_leagues.entry_fee|integer|true
+pending_leagues.fixed_prize_split_bps|integer[]|true
+pending_leagues.hidden|boolean|true
+pending_leagues.id|uuid|true
+pending_leagues.league_type|text|true
+pending_leagues.min_xp|bigint|true
+pending_leagues.name|text|true
+pending_leagues.native_league_reference|bytea|false
+pending_leagues.payout_alpha_bps|bigint|true
+pending_leagues.round_duration_ns|bigint|true
+pending_leagues.schedule_job_id|uuid|false
+pending_leagues.scheduled_fire_at|timestamp with time zone|false
+pending_leagues.settlement_mode|smallint|false
+pending_leagues.sponsor_amount_usdt|integer|true
+pending_leagues.sponsor_requested_usdt|integer|true
+pending_leagues.sponsor_settled_at|timestamp with time zone|false
+pending_leagues.start_time|timestamp with time zone|true
+pending_leagues.super_subs|boolean|true
+pending_leagues.supported_coins|text[]|true
+pending_leagues.unlisted|boolean|true
+pending_leagues.voucher_signed_at|timestamp with time zone|true
+pending_leagues.wave_id|uuid|false
+pending_leagues.winner_share_bps|bigint|true
+pending_pro_purchases.amount|numeric(78,0)|true
+pending_pro_purchases.created_at|timestamp with time zone|true
+pending_pro_purchases.deployment_id|text|true
+pending_pro_purchases.id|uuid|true
+pending_pro_purchases.user_id|text|true
+pending_pro_purchases.wallet_address|text|true
+pro_codes.batch_id|uuid|true
+pro_codes.batch_label|text|true
+pro_codes.code|text|true
+pro_codes.created_at|timestamp with time zone|true
+pro_codes.created_by|text|true
+pro_codes.redeemed_at|timestamp with time zone|false
+pro_codes.redeemed_by|text|false
+pro_codes.revoked_at|timestamp with time zone|false
+pro_codes.revoked_by|text|false
+pro_purchases.amount|numeric(78,0)|true
+pro_purchases.block_number|bigint|true
+pro_purchases.deployment_id|text|true
+pro_purchases.id|uuid|true
+pro_purchases.purchased_at|timestamp with time zone|true
+pro_purchases.tx_hash|text|true
+pro_purchases.user_id|text|true
+pro_purchases.wallet_address|text|true
+push_subscriptions.auth|text|true
+push_subscriptions.created_at|timestamp with time zone|true
+push_subscriptions.endpoint|text|true
+push_subscriptions.id|uuid|true
+push_subscriptions.last_success_at|timestamp with time zone|false
+push_subscriptions.p256dh|text|true
+push_subscriptions.user_agent|text|true
+push_subscriptions.user_id|text|true
+quest_accounts.account_id|text|true
+quest_accounts.created_at|timestamp with time zone|true
+quest_accounts.kind|text|true
+quest_accounts.user_id|text|true
+quests.description|text|true
+quests.enabled|boolean|true
+quests.id|text|true
+quests.kind|text|true
+quests.levels|jsonb|true
+quests.sort_order|bigint|true
+quests.title|text|true
+quests.updated_at|timestamp with time zone|true
+quests.url|text|true
+quests.xp|numeric(20,4)|true
+referral_balance_scopes.deployment_id|text|true
+referral_balance_scopes.scoped_at|timestamp with time zone|true
+referral_balances.claimed|bigint|true
+referral_balances.deployment_id|text|true
+referral_balances.pending|bigint|true
+referral_balances.referrer_user_id|text|true
+referral_balances.updated_at|timestamp with time zone|true
+referral_claims.amount_usdt|bigint|true
+referral_claims.block_number|bigint|true
+referral_claims.created_at|timestamp with time zone|true
+referral_claims.deployment_id|text|false
+referral_claims.id|uuid|true
+referral_claims.log_index|integer|true
+referral_claims.referrer_user_id|text|true
+referral_claims.tx_hash|text|true
+referral_credits.amount_usdt|bigint|true
+referral_credits.created_at|timestamp with time zone|true
+referral_credits.deployment_id|text|false
+referral_credits.gross_fee|bigint|false
+referral_credits.id|uuid|true
+referral_credits.league_id|uuid|true
+referral_credits.referee_user_id|text|true
+referral_credits.referrer_user_id|text|true
+referral_credits.source_event|text|false
+referral_credits.split_bps|integer|true
+repost_posts.activated_at|timestamp with time zone|true
+repost_posts.polled|boolean|true
+repost_posts.set_by|text|true
+repost_posts.source|text|true
+repost_posts.tweet_id|bigint|true
+repost_posts.url|text|true
+scheduled_job_fires.created_at|timestamp with time zone|true
+scheduled_job_fires.fire_at|timestamp with time zone|true
+scheduled_job_fires.id|uuid|true
+scheduled_job_fires.job_id|uuid|true
+scheduled_job_fires.league_id|uuid|false
+scheduled_job_fires.pending_league_id|uuid|false
+scheduled_job_fires.reason|text|true
+scheduled_job_fires.status|text|true
+scheduled_job_fires.updated_at|timestamp with time zone|true
+scheduled_jobs.anchor_at|timestamp with time zone|false
+scheduled_jobs.announce_lead_ns|bigint|true
+scheduled_jobs.bot_count|bigint|true
+scheduled_jobs.coin_pool_size|bigint|true
+scheduled_jobs.comment|text|true
+scheduled_jobs.created_at|timestamp with time zone|true
+scheduled_jobs.created_by|text|true
+scheduled_jobs.cron_expr|text|false
+scheduled_jobs.deployment_id|text|true
+scheduled_jobs.discord_channel_id|text|false
+scheduled_jobs.discord_guild_id|text|false
+scheduled_jobs.discord_guild_name|text|false
+scheduled_jobs.discord_invite_url|text|false
+scheduled_jobs.discord_role_ids|text[]|true
+scheduled_jobs.discord_role_names|text[]|true
+scheduled_jobs.display_name|text|true
+scheduled_jobs.enabled|boolean|true
+scheduled_jobs.enrollment_duration_ns|bigint|true
+scheduled_jobs.entry_fee_cents|bigint|true
+scheduled_jobs.exclude_from_waves|boolean|true
+scheduled_jobs.fixed_prize_split_bps|integer[]|true
+scheduled_jobs.id|uuid|true
+scheduled_jobs.interval_ns|bigint|false
+scheduled_jobs.kind|text|true
+scheduled_jobs.last_fire_at|timestamp with time zone|false
+scheduled_jobs.league_duration_ns|bigint|true
+scheduled_jobs.min_xp|bigint|true
+scheduled_jobs.next_index|bigint|true
+scheduled_jobs.one_shot|boolean|true
+scheduled_jobs.payout_alpha_bps|bigint|true
+scheduled_jobs.round_duration_ns|bigint|true
+scheduled_jobs.sponsor_amount_cents|bigint|true
+scheduled_jobs.super_subs|boolean|true
+scheduled_jobs.timezone|text|false
+scheduled_jobs.unlisted|boolean|true
+scheduled_jobs.updated_at|timestamp with time zone|true
+scheduled_jobs.updated_by|text|true
+scheduled_jobs.wave_key|text|true
+scheduled_jobs.wave_window_ns|bigint|true
+scheduled_jobs.winner_share_bps|bigint|true
+scheduler_heartbeat.last_processed_block|bigint|false
+scheduler_heartbeat.last_run_at|timestamp with time zone|true
+scheduler_heartbeat.ticker_name|text|true
+settlement_leaves.account|text|true
+settlement_leaves.amount|numeric(78,0)|true
+settlement_leaves.claim_tx|text|false
+settlement_leaves.claimed_at|timestamp with time zone|false
+settlement_leaves.leaf_index|bigint|true
+settlement_leaves.league_id|uuid|true
+settlement_lists.created_at|timestamp with time zone|true
+settlement_lists.kind|smallint|true
+settlement_lists.league_id|uuid|true
+settlement_lists.list_hash|bytea|true
+settlement_lists.offsite_at|timestamp with time zone|false
+settlement_lists.publish_tx|text|false
+settlement_lists.published_at|timestamp with time zone|false
+settlement_lists.root|bytea|true
+settlement_lists.total|numeric(78,0)|true
+solana_league_creates.creates|integer|true
+solana_league_creates.day|date|true
+solana_league_creates.user_id|text|true
+solana_sponsored_token_accounts.deployment_id|text|true
+solana_sponsored_token_accounts.landed|boolean|true
+solana_sponsored_token_accounts.league_id|uuid|true
+solana_sponsored_token_accounts.offered_until|timestamp with time zone|true
+solana_sponsored_token_accounts.wallet_address|text|true
+telegram_announcements.announced_at|timestamp with time zone|true
+telegram_announcements.league_id|uuid|true
+telegram_chats.chat_id|bigint|true
+telegram_chats.created_at|timestamp with time zone|true
+telegram_chats.event_at|timestamp with time zone|true
+telegram_chats.title|text|true
+telegram_chats.type|text|true
+telegram_chats.updated_at|timestamp with time zone|true
+user_chain_wallets.address_bytes|bytea|true
+user_chain_wallets.family|smallint|true
+user_chain_wallets.first_observed_at|timestamp with time zone|true
+user_chain_wallets.id|uuid|true
+user_chain_wallets.ownership_verified_at|timestamp with time zone|false
+user_chain_wallets.provenance|text|true
+user_chain_wallets.user_id|text|true
+user_seen_days.day|date|true
+user_seen_days.user_id|text|true
+users.badge_since|timestamp with time zone|false
+users.claimed_at|timestamp with time zone|false
+users.claimed_badge|badge_tier|false
+users.created_at|timestamp with time zone|true
+users.invite_code|text|false
+users.invited_by_user_id|text|false
+users.is_influencer_referrer|boolean|true
+users.last_claim_at|timestamp with time zone|false
+users.last_claim_tx_hash|text|false
+users.last_notified_streak|integer|true
+users.league_wallet_address|text|false
+users.leagues_lost|integer|true
+users.leagues_won|integer|true
+users.note|text|true
+users.onboarded_at|timestamp with time zone|false
+users.pfp_index|integer|true
+users.prefers_username|boolean|true
+users.previous_global_rank|bigint|false
+users.privy_user_id|text|true
+users.pro_via_dev|boolean|true
+users.pro_via_purchase|boolean|true
+users.rank_snapshot_at|timestamp with time zone|false
+users.referral_code|text|false
+users.referral_earnings_claimed|bigint|true
+users.referral_earnings_pending|bigint|true
+users.referrer_user_id|text|false
+users.status|text|false
+users.updated_at|timestamp with time zone|true
+users.username|text|true
+users.wallet_address|text|false
+users.wallet_resolution_attempts|bigint|true
+users.wallet_resolution_last_attempt_at|timestamp with time zone|false
+users.wallet_resolution_last_error|text|false
+users.x_handle|text|false
+users.xp_banned_at|timestamp with time zone|false
+users.xp|numeric(20,4)|true
+vouchers.consumed_at|timestamp with time zone|false
+vouchers.deadline|timestamp with time zone|true
+vouchers.digest|text|true
+vouchers.expected_value|numeric(78,0)|true
+vouchers.id|uuid|true
+vouchers.issued_at|timestamp with time zone|true
+vouchers.league_id|uuid|false
+vouchers.nonce|bigint|true
+vouchers.privy_user_id|text|false
+vouchers.referral_bps|bigint|false
+vouchers.referrer|text|false
+vouchers.selector|text|true
+vouchers.signature|text|true
+vouchers.wallet_address|text|false
+xp_grants.created_at|timestamp with time zone|true
+xp_grants.id|uuid|true
+xp_grants.user_id|text|false
+xp_grants.xp|numeric(20,4)|true
+xp_ledger.created_at|timestamp with time zone|true
+xp_ledger.delta|numeric(20,4)|true
+xp_ledger.id|uuid|true
+xp_ledger.ref_id|text|true
+xp_ledger.source|text|true
+xp_ledger.user_id|text|true
+===== constraints (table contype conname :: def) =====
+admin_audit_log p admin_audit_log_pkey :: PRIMARY KEY (id)
+admin_sessions p admin_sessions_pkey :: PRIMARY KEY (token_hash)
+admin_users p admin_users_pkey :: PRIMARY KEY (id)
+bot_allocations c bot_allocations_game_mode_check :: CHECK ((game_mode = ANY (ARRAY['league'::text, 'fly_high'::text, 'arcade'::text])))
+bot_allocations c bot_allocations_target_count_check :: CHECK (((target_count >= 0) AND (target_count <= 500)))
+bot_allocations p bot_allocations_pkey :: PRIMARY KEY (game_mode, competition_id)
+bot_entries c bot_entries_bot_user_check :: CHECK ((bot_user_id ~~ 'lfbot:%'::text))
+bot_entries f bot_entries_allocation_fkey :: FOREIGN KEY (game_mode, competition_id) REFERENCES bot_allocations(game_mode, competition_id) ON DELETE CASCADE
+bot_entries f bot_entries_bot_user_id_fkey :: FOREIGN KEY (bot_user_id) REFERENCES users(privy_user_id) ON DELETE CASCADE
+bot_entries p bot_entries_pkey :: PRIMARY KEY (game_mode, competition_id, bot_user_id)
+chain_deployments c chain_deployments_addresses_check :: CHECK ((((family = 1) AND (octet_length(execution_address) = 20) AND (execution_address <> decode(repeat('00'::text, 20), 'hex'::text)) AND (configuration_address IS NULL)) OR ((family = 2) AND (octet_length(execution_address) = 32) AND (execution_address <> decode(repeat('00'::text, 32), 'hex'::text)) AND (configuration_address IS NOT NULL) AND (octet_length(configuration_address) = 32) AND (configuration_address <> decode(repeat('00'::text, 32), 'hex'::text)))))
+chain_deployments c chain_deployments_family_check :: CHECK ((family = ANY (ARRAY[1, 2])))
+chain_deployments c chain_deployments_id_check :: CHECK (((id ~ '^lfd1_[0-9a-f]{64}$'::text) AND (SUBSTRING(id FROM 6) <> repeat('0'::text, 64))))
+chain_deployments c chain_deployments_metadata_check :: CHECK (((registry_key ~ '^[a-z0-9][a-z0-9-]*$'::text) AND (manifest_path <> ''::text) AND (((evidence_kind = 'intended'::text) AND (evidence_path IS NULL)) OR ((evidence_kind = 'observed'::text) AND (evidence_path IS NOT NULL) AND (evidence_path <> ''::text)))))
+chain_deployments c chain_deployments_network_check :: CHECK (((octet_length(network_identity) = 32) AND (network_identity <> decode(repeat('00'::text, 32), 'hex'::text))))
+chain_deployments c chain_deployments_supersedes_check :: CHECK (((supersedes_id IS NULL) OR (supersedes_id <> id)))
+chain_deployments f chain_deployments_supersedes_fkey :: FOREIGN KEY (supersedes_id, family, network_identity) REFERENCES chain_deployments(id, family, network_identity) ON DELETE RESTRICT
+chain_deployments p chain_deployments_pkey :: PRIMARY KEY (id)
+chain_sync_state c chain_sync_state_id_check :: CHECK ((id = true))
+chain_sync_state p chain_sync_state_pkey :: PRIMARY KEY (id)
+coin_snapshots p coin_snapshots_pkey :: PRIMARY KEY ("time", coin_id)
+contract_events p contract_events_pkey :: PRIMARY KEY (id)
+contract_events u contract_events_tx_hash_log_index_key :: UNIQUE (tx_hash, log_index)
+deployment_cursors c deployment_cursors_height_check :: CHECK (((last_processed_height >= (0)::numeric) AND (last_processed_height <= '18446744073709551615'::numeric)))
+deployment_cursors f deployment_cursors_deployment_id_fkey :: FOREIGN KEY (deployment_id) REFERENCES chain_deployments(id) ON DELETE RESTRICT
+deployment_cursors p deployment_cursors_pkey :: PRIMARY KEY (deployment_id)
+discord_posts c discord_posts_kind_check :: CHECK ((kind = ANY (ARRAY['card'::text, 'round'::text, 'result'::text, 'cancelled'::text])))
+discord_posts c discord_posts_round_check :: CHECK ((((kind = 'round'::text) AND (round > 0)) OR ((kind <> 'round'::text) AND (round = 0))))
+discord_posts f discord_posts_league_id_fkey :: FOREIGN KEY (league_id) REFERENCES leagues(id) ON DELETE CASCADE
+discord_posts p discord_posts_pkey :: PRIMARY KEY (league_id, kind, round)
+invite_voids f invite_voids_friend_user_id_fkey :: FOREIGN KEY (friend_user_id) REFERENCES users(privy_user_id) ON DELETE CASCADE
+invite_voids p invite_voids_pkey :: PRIMARY KEY (friend_user_id)
+kpi_cursors p kpi_cursors_pkey :: PRIMARY KEY (key)
+kpi_days p kpi_days_pkey :: PRIMARY KEY (day)
+kpi_recompute_requests c chk_kpi_recompute_requests_range :: CHECK ((to_day >= from_day))
+kpi_recompute_requests p kpi_recompute_requests_pkey :: PRIMARY KEY (id)
+kpi_transfers c chk_kpi_transfers_direction :: CHECK ((direction = ANY (ARRAY['deposit'::text, 'withdrawal'::text])))
+kpi_transfers p kpi_transfers_pkey :: PRIMARY KEY (family, tx_id, idx, wallet)
+kpi_wallet_sync p kpi_wallet_sync_pkey :: PRIMARY KEY (user_id)
+kpi_wallets p kpi_wallets_pkey :: PRIMARY KEY (family, address)
+league_applications c league_applications_shape_check :: CHECK (((octet_length(application_id) = 32) AND (wallet_address <> ''::text)))
+league_applications f league_applications_deployment_fkey :: FOREIGN KEY (deployment_id) REFERENCES chain_deployments(id) ON DELETE RESTRICT
+league_applications p league_applications_pkey :: PRIMARY KEY (id)
+league_cancel_requests c league_cancel_requests_shape_check :: CHECK (((octet_length(native_league_reference) = 32) AND (requested_by <> ''::text)))
+league_cancel_requests f league_cancel_requests_deployment_fkey :: FOREIGN KEY (deployment_id) REFERENCES chain_deployments(id) ON DELETE RESTRICT
+league_cancel_requests f league_cancel_requests_league_fkey :: FOREIGN KEY (league_id) REFERENCES leagues(id) ON DELETE RESTRICT
+league_cancel_requests p league_cancel_requests_pkey :: PRIMARY KEY (deployment_id, native_league_reference)
+league_leaderboards c chk_wallet_address_not_empty :: CHECK ((wallet_address <> ''::text))
+league_leaderboards f league_leaderboards_league_id_fkey :: FOREIGN KEY (league_id) REFERENCES leagues(id) ON DELETE CASCADE
+league_leaderboards f league_leaderboards_user_id_fkey :: FOREIGN KEY (user_id) REFERENCES users(privy_user_id) ON DELETE CASCADE
+league_leaderboards p league_leaderboards_pkey :: PRIMARY KEY (id)
+league_leaderboards u league_leaderboards_league_id_user_id_key :: UNIQUE (league_id, user_id)
+league_participants c chk_lp_wallet_address_not_empty :: CHECK ((wallet_address <> ''::text))
+league_participants c league_participants_discord_user_id_check :: CHECK (((discord_user_id IS NULL) OR (discord_user_id ~ '^[0-9]{17,20}$'::text)))
+league_participants f league_participants_league_id_fkey :: FOREIGN KEY (league_id) REFERENCES leagues(id) ON DELETE CASCADE
+league_participants f league_participants_user_id_fkey :: FOREIGN KEY (user_id) REFERENCES users(privy_user_id) ON DELETE CASCADE
+league_participants p league_participants_pkey :: PRIMARY KEY (league_id, user_id)
+league_rewards c league_rewards_amount_bps_check :: CHECK (((amount_bps > 0) AND (amount_bps <= 10000)))
+league_rewards f league_rewards_league_id_fkey :: FOREIGN KEY (league_id) REFERENCES leagues(id) ON DELETE CASCADE
+league_rewards f league_rewards_user_id_fkey :: FOREIGN KEY (user_id) REFERENCES users(privy_user_id) ON DELETE CASCADE
+league_rewards p league_rewards_pkey :: PRIMARY KEY (id)
+league_rewards u league_rewards_league_id_user_id_key :: UNIQUE (league_id, user_id)
+leagues c leagues_check :: CHECK (((enrollment_start < enrollment_end) AND (enrollment_end = start_time) AND (start_time < end_time)))
+leagues c leagues_custom_must_have_entry_code :: CHECK (((league_type = 'scheduled'::text) OR (entry_code IS NOT NULL)))
+leagues c leagues_custom_name_max_25 :: CHECK (((league_type <> 'custom'::text) OR (char_length(name) <= 25))) NOT VALID
+leagues c leagues_discord_channel_id_check :: CHECK (((discord_channel_id IS NULL) OR (discord_channel_id ~ '^[0-9]{17,20}$'::text)))
+leagues c leagues_discord_gate_settlement_check :: CHECK (((discord_guild_id IS NULL) OR ((settlement_mode IS NOT NULL) AND (settlement_mode = 1))))
+leagues c leagues_discord_gate_shape_check :: CHECK (((discord_guild_id IS NOT NULL) OR ((cardinality(discord_role_ids) = 0) AND (cardinality(discord_role_names) = 0) AND (discord_channel_id IS NULL))))
+leagues c leagues_discord_guild_id_check :: CHECK (((discord_guild_id IS NULL) OR (discord_guild_id ~ '^[0-9]{17,20}$'::text)))
+leagues c leagues_discord_role_ids_check :: CHECK (((cardinality(discord_role_ids) = 0) OR (array_to_string(discord_role_ids, ','::text) ~ '^[0-9]{17,20}(,[0-9]{17,20})*$'::text)))
+leagues c leagues_discord_role_names_check :: CHECK ((cardinality(discord_role_ids) = cardinality(discord_role_names)))
+leagues c leagues_entry_code_format :: CHECK (((entry_code IS NULL) OR (entry_code ~ '^[A-Z]{4}[0-9]{2}$'::text))) NOT VALID
+leagues c leagues_entry_fee_check :: CHECK ((entry_fee >= 0))
+leagues c leagues_fixed_prize_split_settlement_check :: CHECK (((cardinality(fixed_prize_split_bps) = 0) OR ((settlement_mode IS NOT NULL) AND (settlement_mode = 1))))
+leagues c leagues_fixed_prize_split_size_check :: CHECK ((cardinality(fixed_prize_split_bps) <= 100))
+leagues c leagues_league_type_check :: CHECK ((league_type = ANY (ARRAY['scheduled'::text, 'custom'::text])))
+leagues c leagues_min_xp_check :: CHECK ((min_xp >= 0))
+leagues c leagues_native_reference_check :: CHECK (((native_league_reference IS NULL) OR (octet_length(native_league_reference) = 32)))
+leagues c leagues_prize_pool_nonneg_int :: CHECK ((prize_pool ~ '^[0-9]+$'::text)) NOT VALID
+leagues c leagues_settlement_mode_check :: CHECK (((settlement_mode IS NULL) OR (settlement_mode = ANY (ARRAY[0, 1]))))
+leagues c leagues_sponsor_amount_check :: CHECK ((sponsor_amount_usdt >= 0))
+leagues c leagues_sponsor_scheduled_only :: CHECK (((league_type = 'scheduled'::text) OR (sponsor_amount_usdt = 0)))
+leagues f leagues_creator_user_id_fkey :: FOREIGN KEY (creator_user_id) REFERENCES users(privy_user_id)
+leagues f leagues_deployment_id_fkey :: FOREIGN KEY (deployment_id) REFERENCES chain_deployments(id) ON DELETE RESTRICT
+leagues p leagues_pkey :: PRIMARY KEY (id)
+match_participants f match_participants_match_id_fkey :: FOREIGN KEY (match_id) REFERENCES matches(id) ON DELETE CASCADE
+match_participants f match_participants_user_id_fkey :: FOREIGN KEY (user_id) REFERENCES users(privy_user_id) ON DELETE CASCADE
+match_participants p match_participants_pkey :: PRIMARY KEY (match_id, user_id)
+match_participants u match_participants_unique_round :: UNIQUE (league_id, round_number, user_id)
+matches f matches_league_id_fkey :: FOREIGN KEY (league_id) REFERENCES leagues(id) ON DELETE CASCADE
+matches p matches_pkey :: PRIMARY KEY (id)
+notification_preferences f notification_preferences_user_id_fkey :: FOREIGN KEY (user_id) REFERENCES users(privy_user_id) ON DELETE CASCADE
+notification_preferences p notification_preferences_pkey :: PRIMARY KEY (user_id, type)
+notifications f notifications_user_id_fkey :: FOREIGN KEY (user_id) REFERENCES users(privy_user_id) ON DELETE CASCADE
+notifications p notifications_pkey :: PRIMARY KEY (id)
+pending_league_participants c pending_league_participants_discord_user_id_check :: CHECK (((discord_user_id IS NULL) OR (discord_user_id ~ '^[0-9]{17,20}$'::text)))
+pending_league_participants f pending_league_participants_league_id_fkey :: FOREIGN KEY (league_id) REFERENCES leagues(id) ON DELETE CASCADE
+pending_league_participants f pending_league_participants_user_id_fkey :: FOREIGN KEY (user_id) REFERENCES users(privy_user_id) ON DELETE CASCADE
+pending_league_participants p pending_league_participants_pkey :: PRIMARY KEY (league_id, user_id)
+pending_leagues c pending_leagues_check :: CHECK (((enrollment_start < enrollment_end) AND (enrollment_end = start_time) AND (start_time < end_time)))
+pending_leagues c pending_leagues_custom_must_have_entry_code :: CHECK (((league_type = 'scheduled'::text) OR (entry_code IS NOT NULL)))
+pending_leagues c pending_leagues_custom_name_max_25 :: CHECK (((league_type <> 'custom'::text) OR (char_length(name) <= 25))) NOT VALID
+pending_leagues c pending_leagues_discord_channel_id_check :: CHECK (((discord_channel_id IS NULL) OR (discord_channel_id ~ '^[0-9]{17,20}$'::text)))
+pending_leagues c pending_leagues_discord_gate_settlement_check :: CHECK (((discord_guild_id IS NULL) OR ((settlement_mode IS NOT NULL) AND (settlement_mode = 1))))
+pending_leagues c pending_leagues_discord_gate_shape_check :: CHECK (((discord_guild_id IS NOT NULL) OR ((cardinality(discord_role_ids) = 0) AND (cardinality(discord_role_names) = 0) AND (discord_channel_id IS NULL))))
+pending_leagues c pending_leagues_discord_guild_id_check :: CHECK (((discord_guild_id IS NULL) OR (discord_guild_id ~ '^[0-9]{17,20}$'::text)))
+pending_leagues c pending_leagues_discord_role_ids_check :: CHECK (((cardinality(discord_role_ids) = 0) OR (array_to_string(discord_role_ids, ','::text) ~ '^[0-9]{17,20}(,[0-9]{17,20})*$'::text)))
+pending_leagues c pending_leagues_discord_role_names_check :: CHECK ((cardinality(discord_role_ids) = cardinality(discord_role_names)))
+pending_leagues c pending_leagues_entry_code_format :: CHECK (((entry_code IS NULL) OR (entry_code ~ '^[A-Z]{4}[0-9]{2}$'::text))) NOT VALID
+pending_leagues c pending_leagues_entry_fee_check :: CHECK ((entry_fee >= 0))
+pending_leagues c pending_leagues_fixed_prize_split_settlement_check :: CHECK (((cardinality(fixed_prize_split_bps) = 0) OR ((settlement_mode IS NOT NULL) AND (settlement_mode = 1))))
+pending_leagues c pending_leagues_fixed_prize_split_size_check :: CHECK ((cardinality(fixed_prize_split_bps) <= 100))
+pending_leagues c pending_leagues_league_type_check :: CHECK ((league_type = ANY (ARRAY['scheduled'::text, 'custom'::text])))
+pending_leagues c pending_leagues_min_xp_check :: CHECK ((min_xp >= 0))
+pending_leagues c pending_leagues_native_reference_check :: CHECK (((native_league_reference IS NULL) OR (octet_length(native_league_reference) = 32)))
+pending_leagues c pending_leagues_reference_deployment_check :: CHECK (((native_league_reference IS NULL) OR (deployment_id IS NOT NULL)))
+pending_leagues c pending_leagues_settlement_mode_check :: CHECK (((settlement_mode IS NULL) OR (settlement_mode = ANY (ARRAY[0, 1]))))
+pending_leagues c pending_leagues_sponsor_amount_check :: CHECK ((sponsor_amount_usdt >= 0))
+pending_leagues c pending_leagues_sponsor_scheduled_only :: CHECK (((league_type = 'scheduled'::text) OR (sponsor_amount_usdt = 0)))
+pending_leagues f pending_leagues_creator_user_id_fkey :: FOREIGN KEY (creator_user_id) REFERENCES users(privy_user_id)
+pending_leagues f pending_leagues_deployment_id_fkey :: FOREIGN KEY (deployment_id) REFERENCES chain_deployments(id) ON DELETE RESTRICT
+pending_leagues p pending_leagues_pkey :: PRIMARY KEY (id)
+pending_pro_purchases f pending_pro_purchases_deployment_fkey :: FOREIGN KEY (deployment_id) REFERENCES chain_deployments(id) ON DELETE RESTRICT
+pending_pro_purchases f pending_pro_purchases_user_id_fkey :: FOREIGN KEY (user_id) REFERENCES users(privy_user_id) ON DELETE CASCADE
+pending_pro_purchases p pending_pro_purchases_pkey :: PRIMARY KEY (id)
+pro_codes c pro_codes_redeemed_or_revoked :: CHECK (((redeemed_at IS NULL) OR (revoked_at IS NULL)))
+pro_codes f pro_codes_redeemed_by_fkey :: FOREIGN KEY (redeemed_by) REFERENCES users(privy_user_id) ON DELETE SET NULL
+pro_codes p pro_codes_pkey :: PRIMARY KEY (code)
+pro_purchases f pro_purchases_deployment_fkey :: FOREIGN KEY (deployment_id) REFERENCES chain_deployments(id) ON DELETE RESTRICT
+pro_purchases f pro_purchases_user_id_fkey :: FOREIGN KEY (user_id) REFERENCES users(privy_user_id) ON DELETE CASCADE
+pro_purchases p pro_purchases_pkey :: PRIMARY KEY (id)
+push_subscriptions f push_subscriptions_user_id_fkey :: FOREIGN KEY (user_id) REFERENCES users(privy_user_id) ON DELETE CASCADE
+push_subscriptions p push_subscriptions_pkey :: PRIMARY KEY (id)
+quest_accounts p quest_accounts_pkey :: PRIMARY KEY (kind, account_id)
+quests c chk_quests_xp_nonneg :: CHECK ((xp >= (0)::numeric))
+quests p quests_pkey :: PRIMARY KEY (id)
+referral_balance_scopes f referral_balance_scopes_deployment_fkey :: FOREIGN KEY (deployment_id) REFERENCES chain_deployments(id) ON DELETE RESTRICT
+referral_balance_scopes p referral_balance_scopes_pkey :: PRIMARY KEY (deployment_id)
+referral_balances c referral_balances_amounts_check :: CHECK (((pending >= 0) AND (claimed >= 0)))
+referral_balances f referral_balances_deployment_fkey :: FOREIGN KEY (deployment_id) REFERENCES chain_deployments(id) ON DELETE RESTRICT
+referral_balances f referral_balances_referrer_user_id_fkey :: FOREIGN KEY (referrer_user_id) REFERENCES users(privy_user_id) ON DELETE CASCADE
+referral_balances p referral_balances_pkey :: PRIMARY KEY (deployment_id, referrer_user_id)
+referral_claims c referral_claims_amount_usdt_check :: CHECK ((amount_usdt > 0))
+referral_claims f referral_claims_deployment_fkey :: FOREIGN KEY (deployment_id) REFERENCES chain_deployments(id) ON DELETE RESTRICT
+referral_claims f referral_claims_referrer_user_id_fkey :: FOREIGN KEY (referrer_user_id) REFERENCES users(privy_user_id) ON DELETE CASCADE
+referral_claims p referral_claims_pkey :: PRIMARY KEY (id)
+referral_claims u referral_claims_tx_hash_log_index_key :: UNIQUE (tx_hash, log_index)
+referral_credits c referral_credits_amount_usdt_check :: CHECK ((amount_usdt > 0))
+referral_credits c referral_credits_split_bps_check :: CHECK (((split_bps >= 0) AND (split_bps <= 10000)))
+referral_credits f referral_credits_deployment_fkey :: FOREIGN KEY (deployment_id) REFERENCES chain_deployments(id) ON DELETE RESTRICT
+referral_credits f referral_credits_league_id_fkey :: FOREIGN KEY (league_id) REFERENCES leagues(id) ON DELETE CASCADE
+referral_credits f referral_credits_referee_user_id_fkey :: FOREIGN KEY (referee_user_id) REFERENCES users(privy_user_id) ON DELETE CASCADE
+referral_credits f referral_credits_referrer_user_id_fkey :: FOREIGN KEY (referrer_user_id) REFERENCES users(privy_user_id) ON DELETE CASCADE
+referral_credits p referral_credits_pkey :: PRIMARY KEY (id)
+repost_posts c chk_repost_posts_source :: CHECK ((source = ANY (ARRAY['auto'::text, 'admin'::text])))
+repost_posts c chk_repost_posts_tweet_id :: CHECK ((tweet_id > 0))
+repost_posts p repost_posts_pkey :: PRIMARY KEY (tweet_id)
+scheduled_job_fires c scheduled_job_fires_status_check :: CHECK ((status = ANY (ARRAY['claimed'::text, 'minted'::text, 'skipped'::text, 'failed'::text])))
+scheduled_job_fires f scheduled_job_fires_job_fkey :: FOREIGN KEY (job_id) REFERENCES scheduled_jobs(id) ON DELETE RESTRICT
+scheduled_job_fires p scheduled_job_fires_pkey :: PRIMARY KEY (id)
+scheduled_jobs c scheduled_jobs_amounts_check :: CHECK (((entry_fee_cents >= 0) AND (sponsor_amount_cents >= 0) AND (next_index >= 1)))
+scheduled_jobs c scheduled_jobs_discord_channel_id_check :: CHECK (((discord_channel_id IS NULL) OR (discord_channel_id ~ '^[0-9]{17,20}$'::text)))
+scheduled_jobs c scheduled_jobs_discord_gate_shape_check :: CHECK (((discord_guild_id IS NOT NULL) OR ((cardinality(discord_role_ids) = 0) AND (cardinality(discord_role_names) = 0) AND (discord_channel_id IS NULL))))
+scheduled_jobs c scheduled_jobs_discord_guild_id_check :: CHECK (((discord_guild_id IS NULL) OR (discord_guild_id ~ '^[0-9]{17,20}$'::text)))
+scheduled_jobs c scheduled_jobs_discord_role_ids_check :: CHECK (((cardinality(discord_role_ids) = 0) OR (array_to_string(discord_role_ids, ','::text) ~ '^[0-9]{17,20}(,[0-9]{17,20})*$'::text)))
+scheduled_jobs c scheduled_jobs_discord_role_names_check :: CHECK ((cardinality(discord_role_ids) = cardinality(discord_role_names)))
+scheduled_jobs c scheduled_jobs_durations_check :: CHECK (((enrollment_duration_ns > 0) AND (league_duration_ns > 0) AND (round_duration_ns > 0) AND (wave_window_ns > 0)))
+scheduled_jobs c scheduled_jobs_fixed_prize_split_size_check :: CHECK ((cardinality(fixed_prize_split_bps) <= 100))
+scheduled_jobs c scheduled_jobs_kind_check :: CHECK ((((kind = 'cron'::text) AND (cron_expr IS NOT NULL) AND (timezone IS NOT NULL) AND (anchor_at IS NULL) AND (interval_ns IS NULL)) OR ((kind = 'interval'::text) AND (anchor_at IS NOT NULL) AND (interval_ns > 0) AND (cron_expr IS NULL) AND (timezone IS NULL))))
+scheduled_jobs c scheduled_jobs_min_xp_check :: CHECK ((min_xp >= 0))
+scheduled_jobs f scheduled_jobs_deployment_fkey :: FOREIGN KEY (deployment_id) REFERENCES chain_deployments(id) ON DELETE RESTRICT
+scheduled_jobs p scheduled_jobs_pkey :: PRIMARY KEY (id)
+scheduler_heartbeat p scheduler_heartbeat_pkey :: PRIMARY KEY (ticker_name)
+settlement_leaves c settlement_leaves_shape_check :: CHECK (((leaf_index >= 0) AND (amount > (0)::numeric) AND (account <> ''::text)))
+settlement_leaves f settlement_leaves_list_fkey :: FOREIGN KEY (league_id) REFERENCES settlement_lists(league_id) ON DELETE CASCADE
+settlement_leaves p settlement_leaves_pkey :: PRIMARY KEY (league_id, leaf_index)
+settlement_lists c settlement_lists_shape_check :: CHECK (((kind = ANY (ARRAY[1, 2])) AND (octet_length(root) = 32) AND (octet_length(list_hash) = 32) AND (total >= (0)::numeric) AND ((root = decode(repeat('00'::text, 32), 'hex'::text)) = (total = (0)::numeric))))
+settlement_lists f settlement_lists_league_fkey :: FOREIGN KEY (league_id) REFERENCES leagues(id) ON DELETE RESTRICT
+settlement_lists p settlement_lists_pkey :: PRIMARY KEY (league_id)
+solana_league_creates p solana_league_creates_pkey :: PRIMARY KEY (user_id, day)
+solana_sponsored_token_accounts p solana_sponsored_token_accounts_pkey :: PRIMARY KEY (deployment_id, wallet_address)
+telegram_announcements p telegram_announcements_pkey :: PRIMARY KEY (league_id)
+telegram_chats p telegram_chats_pkey :: PRIMARY KEY (chat_id)
+user_chain_wallets c user_chain_wallets_address_check :: CHECK ((((family = 1) AND (octet_length(address_bytes) = 20) AND (address_bytes <> decode(repeat('00'::text, 20), 'hex'::text))) OR ((family = 2) AND (octet_length(address_bytes) = 32) AND (address_bytes <> decode(repeat('00'::text, 32), 'hex'::text)))))
+user_chain_wallets c user_chain_wallets_provenance_check :: CHECK ((provenance <> ''::text))
+user_chain_wallets f user_chain_wallets_user_id_fkey :: FOREIGN KEY (user_id) REFERENCES users(privy_user_id) ON DELETE RESTRICT
+user_chain_wallets p user_chain_wallets_pkey :: PRIMARY KEY (id)
+user_seen_days p user_seen_days_pkey :: PRIMARY KEY (user_id, day)
+users c users_no_self_invite :: CHECK (((invited_by_user_id IS NULL) OR (invited_by_user_id <> privy_user_id)))
+users c users_no_self_referral :: CHECK (((referrer_user_id IS NULL) OR (referrer_user_id <> privy_user_id)))
+users c users_one_signup_code :: CHECK (((referrer_user_id IS NULL) OR (invited_by_user_id IS NULL)))
+users c users_xp_nonneg :: CHECK ((xp >= (0)::numeric)) NOT VALID
+users f users_invited_by_user_id_fkey :: FOREIGN KEY (invited_by_user_id) REFERENCES users(privy_user_id)
+users f users_referrer_user_id_fkey :: FOREIGN KEY (referrer_user_id) REFERENCES users(privy_user_id)
+users p users_pkey :: PRIMARY KEY (privy_user_id)
+vouchers f vouchers_privy_user_id_fkey :: FOREIGN KEY (privy_user_id) REFERENCES users(privy_user_id) ON DELETE CASCADE
+vouchers p vouchers_pkey :: PRIMARY KEY (id)
+xp_grants p xp_grants_pkey :: PRIMARY KEY (id)
+xp_ledger c chk_xp_ledger_delta_nonneg :: CHECK ((delta >= (0)::numeric))
+xp_ledger p xp_ledger_pkey :: PRIMARY KEY (id)
+===== indexes (indexname :: def) =====
+admin_audit_log_pkey :: CREATE UNIQUE INDEX admin_audit_log_pkey ON public.admin_audit_log USING btree (id)
+admin_sessions_pkey :: CREATE UNIQUE INDEX admin_sessions_pkey ON public.admin_sessions USING btree (token_hash)
+admin_users_pkey :: CREATE UNIQUE INDEX admin_users_pkey ON public.admin_users USING btree (id)
+bot_allocations_pkey :: CREATE UNIQUE INDEX bot_allocations_pkey ON public.bot_allocations USING btree (game_mode, competition_id)
+bot_entries_pkey :: CREATE UNIQUE INDEX bot_entries_pkey ON public.bot_entries USING btree (game_mode, competition_id, bot_user_id)
+chain_deployments_id_family_key :: CREATE UNIQUE INDEX chain_deployments_id_family_key ON public.chain_deployments USING btree (id, family)
+chain_deployments_identity_network_key :: CREATE UNIQUE INDEX chain_deployments_identity_network_key ON public.chain_deployments USING btree (id, family, network_identity)
+chain_deployments_pkey :: CREATE UNIQUE INDEX chain_deployments_pkey ON public.chain_deployments USING btree (id)
+chain_deployments_registry_key_key :: CREATE UNIQUE INDEX chain_deployments_registry_key_key ON public.chain_deployments USING btree (registry_key)
+chain_sync_state_pkey :: CREATE UNIQUE INDEX chain_sync_state_pkey ON public.chain_sync_state USING btree (id)
+coin_snapshots_pkey :: CREATE UNIQUE INDEX coin_snapshots_pkey ON public.coin_snapshots USING btree ("time", coin_id)
+contract_events_pkey :: CREATE UNIQUE INDEX contract_events_pkey ON public.contract_events USING btree (id)
+contract_events_tx_hash_log_index_key :: CREATE UNIQUE INDEX contract_events_tx_hash_log_index_key ON public.contract_events USING btree (tx_hash, log_index)
+deployment_cursors_pkey :: CREATE UNIQUE INDEX deployment_cursors_pkey ON public.deployment_cursors USING btree (deployment_id)
+discord_posts_pkey :: CREATE UNIQUE INDEX discord_posts_pkey ON public.discord_posts USING btree (league_id, kind, round)
+idx_admin_audit_log_created_at :: CREATE INDEX idx_admin_audit_log_created_at ON public.admin_audit_log USING btree (created_at DESC)
+idx_admin_sessions_admin_user_id :: CREATE INDEX idx_admin_sessions_admin_user_id ON public.admin_sessions USING btree (admin_user_id)
+idx_admin_users_email :: CREATE UNIQUE INDEX idx_admin_users_email ON public.admin_users USING btree (email)
+idx_bot_entries_due :: CREATE INDEX idx_bot_entries_due ON public.bot_entries USING btree (game_mode, join_at) WHERE (joined_at IS NULL)
+idx_coin_snapshots_coin_time :: CREATE INDEX idx_coin_snapshots_coin_time ON public.coin_snapshots USING btree (coin_id, "time" DESC)
+idx_fire_job_time :: CREATE UNIQUE INDEX idx_fire_job_time ON public.scheduled_job_fires USING btree (job_id, fire_at)
+idx_kpi_recompute_requests_active :: CREATE UNIQUE INDEX idx_kpi_recompute_requests_active ON public.kpi_recompute_requests USING btree ((true)) WHERE (finished_at IS NULL)
+idx_kpi_transfers_block_time :: CREATE INDEX idx_kpi_transfers_block_time ON public.kpi_transfers USING btree (block_time)
+idx_kpi_transfers_user_id :: CREATE INDEX idx_kpi_transfers_user_id ON public.kpi_transfers USING btree (user_id, family)
+idx_kpi_wallets_user_id :: CREATE INDEX idx_kpi_wallets_user_id ON public.kpi_wallets USING btree (user_id)
+idx_league_leaderboards_league_id :: CREATE INDEX idx_league_leaderboards_league_id ON public.league_leaderboards USING btree (league_id)
+idx_league_leaderboards_user_id :: CREATE INDEX idx_league_leaderboards_user_id ON public.league_leaderboards USING btree (user_id)
+idx_league_participants_discord_user :: CREATE UNIQUE INDEX idx_league_participants_discord_user ON public.league_participants USING btree (league_id, discord_user_id) WHERE (discord_user_id IS NOT NULL)
+idx_league_rewards_league_id :: CREATE INDEX idx_league_rewards_league_id ON public.league_rewards USING btree (league_id)
+idx_league_rewards_wallet_claimed :: CREATE INDEX idx_league_rewards_wallet_claimed ON public.league_rewards USING btree (lower(wallet_address), claimed)
+idx_leagues_deployment_native_reference :: CREATE UNIQUE INDEX idx_leagues_deployment_native_reference ON public.leagues USING btree (deployment_id, native_league_reference) WHERE (deployment_id IS NOT NULL)
+idx_leagues_schedule_job_id :: CREATE INDEX idx_leagues_schedule_job_id ON public.leagues USING btree (schedule_job_id)
+idx_leagues_supported_coins :: CREATE INDEX idx_leagues_supported_coins ON public.leagues USING gin (supported_coins)
+idx_leagues_wave_id :: CREATE INDEX idx_leagues_wave_id ON public.leagues USING btree (wave_id) WHERE (wave_id IS NOT NULL)
+idx_match_participants_user_id :: CREATE INDEX idx_match_participants_user_id ON public.match_participants USING btree (user_id)
+idx_matches_league_id :: CREATE INDEX idx_matches_league_id ON public.matches USING btree (league_id)
+idx_notifications_league_published_once :: CREATE UNIQUE INDEX idx_notifications_league_published_once ON public.notifications USING btree (user_id, ((payload ->> 'league_id'::text))) WHERE (type = 'league_published'::text)
+idx_notifications_streak_at_risk_once :: CREATE UNIQUE INDEX idx_notifications_streak_at_risk_once ON public.notifications USING btree (user_id, ((payload ->> 'wave_id'::text))) WHERE (type = 'streak_at_risk'::text)
+idx_notifications_user_all :: CREATE INDEX idx_notifications_user_all ON public.notifications USING btree (user_id, created_at DESC)
+idx_notifications_user_unread :: CREATE INDEX idx_notifications_user_unread ON public.notifications USING btree (user_id, created_at DESC) WHERE (read_at IS NULL)
+idx_pending_league_participants_discord_user :: CREATE UNIQUE INDEX idx_pending_league_participants_discord_user ON public.pending_league_participants USING btree (league_id, discord_user_id) WHERE (discord_user_id IS NOT NULL)
+idx_pending_leagues_deployment_native_reference :: CREATE UNIQUE INDEX idx_pending_leagues_deployment_native_reference ON public.pending_leagues USING btree (deployment_id, native_league_reference) WHERE (deployment_id IS NOT NULL)
+idx_pending_leagues_schedule_job_id :: CREATE INDEX idx_pending_leagues_schedule_job_id ON public.pending_leagues USING btree (schedule_job_id)
+idx_pending_leagues_wave_id :: CREATE INDEX idx_pending_leagues_wave_id ON public.pending_leagues USING btree (wave_id) WHERE (wave_id IS NOT NULL)
+idx_pending_pro_purchases_deployment_wallet :: CREATE UNIQUE INDEX idx_pending_pro_purchases_deployment_wallet ON public.pending_pro_purchases USING btree (deployment_id, lower(wallet_address))
+idx_pro_codes_batch :: CREATE INDEX idx_pro_codes_batch ON public.pro_codes USING btree (batch_id)
+idx_pro_codes_created_at :: CREATE INDEX idx_pro_codes_created_at ON public.pro_codes USING btree (created_at DESC)
+idx_pro_purchases_user :: CREATE INDEX idx_pro_purchases_user ON public.pro_purchases USING btree (user_id)
+idx_push_subscriptions_endpoint :: CREATE UNIQUE INDEX idx_push_subscriptions_endpoint ON public.push_subscriptions USING btree (endpoint)
+idx_push_subscriptions_user :: CREATE INDEX idx_push_subscriptions_user ON public.push_subscriptions USING btree (user_id)
+idx_referral_claims_referrer_created_at :: CREATE INDEX idx_referral_claims_referrer_created_at ON public.referral_claims USING btree (referrer_user_id, created_at)
+idx_referral_credits_referrer_user_id :: CREATE INDEX idx_referral_credits_referrer_user_id ON public.referral_credits USING btree (referrer_user_id)
+idx_repost_posts_activated :: CREATE INDEX idx_repost_posts_activated ON public.repost_posts USING btree (activated_at DESC)
+idx_scheduled_jobs_display_name :: CREATE UNIQUE INDEX idx_scheduled_jobs_display_name ON public.scheduled_jobs USING btree (display_name)
+idx_users_invite_code :: CREATE UNIQUE INDEX idx_users_invite_code ON public.users USING btree (invite_code) WHERE (invite_code IS NOT NULL)
+idx_users_invited_by_user_id :: CREATE INDEX idx_users_invited_by_user_id ON public.users USING btree (invited_by_user_id) WHERE (invited_by_user_id IS NOT NULL)
+idx_users_league_wallet_lower :: CREATE UNIQUE INDEX idx_users_league_wallet_lower ON public.users USING btree (lower(league_wallet_address)) WHERE (league_wallet_address IS NOT NULL)
+idx_users_referral_code :: CREATE UNIQUE INDEX idx_users_referral_code ON public.users USING btree (referral_code) WHERE (referral_code IS NOT NULL)
+idx_users_referrer_user_id :: CREATE INDEX idx_users_referrer_user_id ON public.users USING btree (referrer_user_id) WHERE (referrer_user_id IS NOT NULL)
+idx_users_wallet_unresolved :: CREATE INDEX idx_users_wallet_unresolved ON public.users USING btree (wallet_resolution_last_attempt_at) WHERE (wallet_address IS NULL)
+idx_users_xp_id :: CREATE INDEX idx_users_xp_id ON public.users USING btree (xp DESC, privy_user_id)
+idx_xp_ledger_league_created :: CREATE INDEX idx_xp_ledger_league_created ON public.xp_ledger USING btree (created_at) WHERE (source = 'league'::text)
+idx_xp_ledger_ref_source :: CREATE INDEX idx_xp_ledger_ref_source ON public.xp_ledger USING btree (ref_id, source)
+idx_xp_ledger_user_created :: CREATE INDEX idx_xp_ledger_user_created ON public.xp_ledger USING btree (user_id, created_at DESC)
+invite_voids_pkey :: CREATE UNIQUE INDEX invite_voids_pkey ON public.invite_voids USING btree (friend_user_id)
+kpi_cursors_pkey :: CREATE UNIQUE INDEX kpi_cursors_pkey ON public.kpi_cursors USING btree (key)
+kpi_days_pkey :: CREATE UNIQUE INDEX kpi_days_pkey ON public.kpi_days USING btree (day)
+kpi_recompute_requests_pkey :: CREATE UNIQUE INDEX kpi_recompute_requests_pkey ON public.kpi_recompute_requests USING btree (id)
+kpi_transfers_pkey :: CREATE UNIQUE INDEX kpi_transfers_pkey ON public.kpi_transfers USING btree (family, tx_id, idx, wallet)
+kpi_wallet_sync_pkey :: CREATE UNIQUE INDEX kpi_wallet_sync_pkey ON public.kpi_wallet_sync USING btree (user_id)
+kpi_wallets_pkey :: CREATE UNIQUE INDEX kpi_wallets_pkey ON public.kpi_wallets USING btree (family, address)
+league_applications_pkey :: CREATE UNIQUE INDEX league_applications_pkey ON public.league_applications USING btree (id)
+league_applications_user_idx :: CREATE INDEX league_applications_user_idx ON public.league_applications USING btree (user_id)
+league_applications_wallet_key :: CREATE UNIQUE INDEX league_applications_wallet_key ON public.league_applications USING btree (deployment_id, league_id, wallet_address)
+league_cancel_requests_pkey :: CREATE UNIQUE INDEX league_cancel_requests_pkey ON public.league_cancel_requests USING btree (deployment_id, native_league_reference)
+league_leaderboards_league_id_user_id_key :: CREATE UNIQUE INDEX league_leaderboards_league_id_user_id_key ON public.league_leaderboards USING btree (league_id, user_id)
+league_leaderboards_pkey :: CREATE UNIQUE INDEX league_leaderboards_pkey ON public.league_leaderboards USING btree (id)
+league_participants_pkey :: CREATE UNIQUE INDEX league_participants_pkey ON public.league_participants USING btree (league_id, user_id)
+league_rewards_league_id_user_id_key :: CREATE UNIQUE INDEX league_rewards_league_id_user_id_key ON public.league_rewards USING btree (league_id, user_id)
+league_rewards_pkey :: CREATE UNIQUE INDEX league_rewards_pkey ON public.league_rewards USING btree (id)
+leagues_contract_league_id_key :: CREATE UNIQUE INDEX leagues_contract_league_id_key ON public.leagues USING btree (contract_league_id) WHERE (contract_league_id IS NOT NULL)
+leagues_name_key :: CREATE UNIQUE INDEX leagues_name_key ON public.leagues USING btree (name)
+leagues_pkey :: CREATE UNIQUE INDEX leagues_pkey ON public.leagues USING btree (id)
+leagues_schedule_fire_key :: CREATE UNIQUE INDEX leagues_schedule_fire_key ON public.leagues USING btree (schedule_job_id, scheduled_fire_at) WHERE (schedule_job_id IS NOT NULL)
+match_participants_pkey :: CREATE UNIQUE INDEX match_participants_pkey ON public.match_participants USING btree (match_id, user_id)
+match_participants_unique_round :: CREATE UNIQUE INDEX match_participants_unique_round ON public.match_participants USING btree (league_id, round_number, user_id)
+matches_pkey :: CREATE UNIQUE INDEX matches_pkey ON public.matches USING btree (id)
+notification_preferences_pkey :: CREATE UNIQUE INDEX notification_preferences_pkey ON public.notification_preferences USING btree (user_id, type)
+notifications_pkey :: CREATE UNIQUE INDEX notifications_pkey ON public.notifications USING btree (id)
+pending_league_participants_pkey :: CREATE UNIQUE INDEX pending_league_participants_pkey ON public.pending_league_participants USING btree (league_id, user_id)
+pending_leagues_name_key :: CREATE UNIQUE INDEX pending_leagues_name_key ON public.pending_leagues USING btree (name)
+pending_leagues_pkey :: CREATE UNIQUE INDEX pending_leagues_pkey ON public.pending_leagues USING btree (id)
+pending_leagues_schedule_fire_key :: CREATE UNIQUE INDEX pending_leagues_schedule_fire_key ON public.pending_leagues USING btree (schedule_job_id, scheduled_fire_at) WHERE (schedule_job_id IS NOT NULL)
+pending_pro_purchases_pkey :: CREATE UNIQUE INDEX pending_pro_purchases_pkey ON public.pending_pro_purchases USING btree (id)
+pro_codes_one_per_user :: CREATE UNIQUE INDEX pro_codes_one_per_user ON public.pro_codes USING btree (redeemed_by) WHERE (redeemed_by IS NOT NULL)
+pro_codes_pkey :: CREATE UNIQUE INDEX pro_codes_pkey ON public.pro_codes USING btree (code)
+pro_purchases_deployment_tx_hash_key :: CREATE UNIQUE INDEX pro_purchases_deployment_tx_hash_key ON public.pro_purchases USING btree (deployment_id, tx_hash)
+pro_purchases_pkey :: CREATE UNIQUE INDEX pro_purchases_pkey ON public.pro_purchases USING btree (id)
+push_subscriptions_pkey :: CREATE UNIQUE INDEX push_subscriptions_pkey ON public.push_subscriptions USING btree (id)
+quest_accounts_pkey :: CREATE UNIQUE INDEX quest_accounts_pkey ON public.quest_accounts USING btree (kind, account_id)
+quests_pkey :: CREATE UNIQUE INDEX quests_pkey ON public.quests USING btree (id)
+referral_balance_scopes_pkey :: CREATE UNIQUE INDEX referral_balance_scopes_pkey ON public.referral_balance_scopes USING btree (deployment_id)
+referral_balances_pkey :: CREATE UNIQUE INDEX referral_balances_pkey ON public.referral_balances USING btree (deployment_id, referrer_user_id)
+referral_claims_pkey :: CREATE UNIQUE INDEX referral_claims_pkey ON public.referral_claims USING btree (id)
+referral_claims_tx_hash_log_index_key :: CREATE UNIQUE INDEX referral_claims_tx_hash_log_index_key ON public.referral_claims USING btree (tx_hash, log_index)
+referral_credits_league_referee_legacy_key :: CREATE UNIQUE INDEX referral_credits_league_referee_legacy_key ON public.referral_credits USING btree (league_id, referee_user_id) WHERE (source_event IS NULL)
+referral_credits_pkey :: CREATE UNIQUE INDEX referral_credits_pkey ON public.referral_credits USING btree (id)
+referral_credits_source_event_key :: CREATE UNIQUE INDEX referral_credits_source_event_key ON public.referral_credits USING btree (source_event) WHERE (source_event IS NOT NULL)
+repost_posts_pkey :: CREATE UNIQUE INDEX repost_posts_pkey ON public.repost_posts USING btree (tweet_id)
+scheduled_job_fires_pkey :: CREATE UNIQUE INDEX scheduled_job_fires_pkey ON public.scheduled_job_fires USING btree (id)
+scheduled_jobs_pkey :: CREATE UNIQUE INDEX scheduled_jobs_pkey ON public.scheduled_jobs USING btree (id)
+scheduler_heartbeat_pkey :: CREATE UNIQUE INDEX scheduler_heartbeat_pkey ON public.scheduler_heartbeat USING btree (ticker_name)
+settlement_leaves_account :: CREATE INDEX settlement_leaves_account ON public.settlement_leaves USING btree (account)
+settlement_leaves_pkey :: CREATE UNIQUE INDEX settlement_leaves_pkey ON public.settlement_leaves USING btree (league_id, leaf_index)
+settlement_lists_offsite_pending :: CREATE INDEX settlement_lists_offsite_pending ON public.settlement_lists USING btree (created_at) WHERE (offsite_at IS NULL)
+settlement_lists_pkey :: CREATE UNIQUE INDEX settlement_lists_pkey ON public.settlement_lists USING btree (league_id)
+solana_league_creates_pkey :: CREATE UNIQUE INDEX solana_league_creates_pkey ON public.solana_league_creates USING btree (user_id, day)
+solana_sponsored_token_accounts_pkey :: CREATE UNIQUE INDEX solana_sponsored_token_accounts_pkey ON public.solana_sponsored_token_accounts USING btree (deployment_id, wallet_address)
+telegram_announcements_pkey :: CREATE UNIQUE INDEX telegram_announcements_pkey ON public.telegram_announcements USING btree (league_id)
+telegram_chats_pkey :: CREATE UNIQUE INDEX telegram_chats_pkey ON public.telegram_chats USING btree (chat_id)
+user_chain_wallets_pkey :: CREATE UNIQUE INDEX user_chain_wallets_pkey ON public.user_chain_wallets USING btree (id)
+user_chain_wallets_user_family_address_key :: CREATE UNIQUE INDEX user_chain_wallets_user_family_address_key ON public.user_chain_wallets USING btree (user_id, family, address_bytes)
+user_seen_days_pkey :: CREATE UNIQUE INDEX user_seen_days_pkey ON public.user_seen_days USING btree (user_id, day)
+users_pkey :: CREATE UNIQUE INDEX users_pkey ON public.users USING btree (privy_user_id)
+vouchers_digest_key :: CREATE UNIQUE INDEX vouchers_digest_key ON public.vouchers USING btree (digest)
+vouchers_pkey :: CREATE UNIQUE INDEX vouchers_pkey ON public.vouchers USING btree (id)
+xp_grants_pkey :: CREATE UNIQUE INDEX xp_grants_pkey ON public.xp_grants USING btree (id)
+xp_ledger_pkey :: CREATE UNIQUE INDEX xp_ledger_pkey ON public.xp_ledger USING btree (id)
+xp_ledger_user_source_ref_key :: CREATE UNIQUE INDEX xp_ledger_user_source_ref_key ON public.xp_ledger USING btree (user_id, source, ref_id)

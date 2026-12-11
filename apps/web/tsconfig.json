@@ -1,0 +1,36 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "types": ["vite/client"],
+    // @leaguefun/core's relative imports carry a .ts extension (Node-loadable
+    // with no build step); typechecking its source through the workspace
+    // link needs this flag too. Safe only because noEmit is set above.
+    "allowImportingTsExtensions": true
+  },
+  // Everything this app owns, so `pnpm check` typechecks all of it: the app
+  // (`src`), the browser suite (`tests` + `playwright.config.ts`), the
+  // build-time plugins (`vite` + `vite.config.ts`) that emit the Farcaster
+  // manifest a third party parses before our code runs, and the Cloudflare
+  // Pages Function (`edge` + `functions`) that rewrites Open Graph tags —
+  // same reasoning as `apps/admin/tsconfig.json`'s `edge`/`functions` entries.
+  "include": [
+    "src",
+    "tests",
+    "vite",
+    "vite.config.ts",
+    "playwright.config.ts",
+    "edge",
+    "functions"
+  ]
+}

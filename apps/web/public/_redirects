@@ -1,0 +1,21 @@
+# SPA fallback for Cloudflare Pages, which reads this file. Every unknown path
+# serves the app shell so a deep link like /leagues/abc/draft works on a cold
+# load.
+#
+# THE ORDER MATTERS. `/.well-known/farcaster.json` is a real file emitted into
+# dist by vite/farcasterManifest.ts, and a Farcaster client fetches it before
+# any of our JavaScript runs. If the catch-all below ever shadowed it, the
+# client would receive index.html — valid HTML, invalid JSON — and the domain
+# would simply not be a mini app, with no error anywhere to say why.
+#
+# A non-forced rule already loses to an existing static file, so this line is
+# redundant TODAY. It is here because the failure it prevents is silent, and
+# because a future `!` (force) on the catch-all would otherwise break the mini
+# app with no test to catch it.
+/.well-known/farcaster.json   /.well-known/farcaster.json   200
+
+# The same holds for the Android app. Android reads this file to trust
+# fun.league.app. If it gets index.html, the app shows a browser address bar.
+/.well-known/assetlinks.json  /.well-known/assetlinks.json  200
+
+/*                            /index.html                   200

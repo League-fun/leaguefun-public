@@ -1,0 +1,85 @@
+# deps
+node_modules/
+
+# builds
+dist/
+out/
+.turbo/
+coverage/
+
+# foundry
+cache/
+broadcast/
+packages/contracts/deployments/evidence/
+
+# env and secrets — commit only *.example templates
+.env
+.env.*
+!.env.example
+apps/api/config/config.yaml
+apps/api/config/secrets.yaml
+apps/api/config/*.env
+!apps/api/config/*.example.env
+
+# local dev state
+dev/.state/
+
+# editor / os
+.DS_Store
+
+# MCP / tool scratch (e.g. Playwright MCP console logs, page snapshots)
+.playwright-mcp/
+
+# Browser e2e artifacts (apps/web/tests/e2e, run by dev/e2e-web.sh). Traces,
+# failure screenshots and the HTML report are written on every run and are
+# worth megabytes each — they are evidence for the run that produced them, not
+# for the repository.
+test-results/
+playwright-report/
+blob-report/
+.playwright/
+
+# python bytecode
+__pycache__/
+dev/.soak/
+
+# Per-developer mise pin. The repo's Node version is .nvmrc (what CI reads); a
+# mise.toml is one contributor's way of consuming it, not a second source of
+# truth. Ignored because an untracked file in the root makes `gh signoff`
+# refuse — it requires a clean tree — so leaving it visible turns a personal
+# tool choice into a broken merge gate for that developer.
+mise.toml
+mise.local.toml
+
+# pnpm's content-addressable store. It must never land in the repo, and it did:
+# node_modules and the store volume are different docker volumes, so pnpm could
+# not hardlink between them and fell back to creating .pnpm-store/ next to the
+# project — 10k+ untracked files. dev/compose.yaml now sets store-dir
+# explicitly, but keep this so a stray store can never be committed.
+.pnpm-store/
+
+# The legacy-vs-v2 comparison harness is SCAFFOLDING, not a deliverable: it
+# exists to produce docs/PARITY.md and the cutover SQL, and it is meaningless
+# once the legacy repos are archived. Kept out of the tree on purpose.
+dev/parity/
+
+# Agent worktrees — per-machine scratch checkouts, never project state.
+# Untracked they block `gh signoff`, which refuses a dirty tree.
+.claude/worktrees/
+
+# DSNs written by deploy/sentry/provision.sh. Write-only ingest keys rather than
+# read credentials (docs/KEYS.md §2.13), so this is config hygiene rather than a
+# secret leak — but it is still per-environment config that belongs on the
+# machine that generated it, not in the tree.
+deploy/sentry/dsn.env
+
+# wrangler writes its local state here when `pages functions build`/`pages deploy`
+# run from apps/web (the deploy workflow does; so does a hand-run bundle check).
+.wrangler/
+
+# The docs build's scratch output.
+apps/docs/.vitepress/.temp/
+
+# The Solana program a signoff hands to the stack (dev/lib/solana-prebuilt.sh).
+dev/.solana-prebuilt.tgz
+dev/.solana-prebuilt.tgz.sha

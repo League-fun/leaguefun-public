@@ -1,0 +1,12 @@
+cache/
+out/
+broadcast/
+# local.json is machine-generated per anvil run; the base-* files are the
+# COMMITTED source of truth for a live deployment and must stay tracked. Every
+# tracked record is read by apps/api/scheduler/legacytopic_retirement_test.go,
+# so a new environment needs its record listed here to reach CI.
+deployments/*.json
+!deployments/base-mainnet.json
+!deployments/base-mainnet.layout.json
+!deployments/base-sepolia.json
+!deployments/base-sepolia-test.json

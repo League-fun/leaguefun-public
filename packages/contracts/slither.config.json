@@ -1,0 +1,9 @@
+{
+  "_comment": "Slither tuning, carried from leaguefun-web3's slither.config.json and adapted to the Foundry layout. WHY each knob: filter_paths drops vendored libraries (lib/ = OpenZeppelin + forge-std) and the whole test tree (test/ = the harness + the mocks, incl. the deliberately-malicious ReentrantERC20 whose reentrancy IS the point) so findings are about OUR production sources only — src/. exclude_optimization drops gas/optimization detectors (that surface is owned by the gas snapshot, not the security gate). exclude_dependencies is belt-and-suspenders with filter_paths. informational + low stay ON (exclude_*: false) so the advisory log is complete; the CI job blocks on medium+ (see fail_on) so a naming/timestamp informational never fails the build while a real medium/high does.",
+  "filter_paths": "lib/|test/|script/",
+  "exclude_optimization": true,
+  "exclude_informational": false,
+  "exclude_low": false,
+  "exclude_dependencies": true,
+  "fail_on": "medium"
+}

@@ -1,0 +1,182 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Dependency build-script policy (pnpm approve-builds):
+# esbuild needs its postinstall; the ws-native addons are optional perf shims.
+# @reown/appkit (pulled in transitively by @privy-io/react-auth) only runs a
+# telemetry/version postinstall — nothing the build needs.
+allowBuilds:
+  '@reown/appkit': false
+  bufferutil: false
+  esbuild: true
+  keccak: false
+  utf-8-validate: false
+
+# Supply-chain quarantine. Refuse any package version published less than
+# 4320 minutes (3 days) ago. Nearly every npm compromise of the last few years
+# — event-stream, ua-parser-js, node-ipc, the 2025 chalk/debug and Shai-Hulud
+# waves — was caught and unpublished within hours to a couple of days. Waiting
+# out that window costs nothing here (we are not chasing same-day releases)
+# and removes the entire class of "installed the malicious version before
+# anyone noticed".
+#
+# Note this is NOT limited to fresh resolutions: pnpm re-verifies every
+# lockfile entry before each install/run, pinned versions included, and
+# refuses to resolve until the lockfile itself is clean. A lockfile that
+# predates this policy will fail until its too-new entries are rolled back to
+# releases that clear the window (or simply age past it). If a genuine
+# emergency needs a brand-new release (a published CVE fix), bypass
+# deliberately and narrowly with minimumReleaseAgeExclude rather than
+# lowering this number.
+minimumReleaseAge: 4320
+
+# Enforce package.json's engines.node instead of warning about it. Verified
+# against pnpm 12.23: a mismatch fails the install with the expected/got pair,
+# rather than printing a warning nobody reads. .nvmrc pins the exact version CI
+# uses, so the fix is always `nvm use`.
+engineStrict: true
+
+# The idempotency key for the app's own wallet creation in Privy's React SDK
+# (docs/DECISIONS.md, 2026-11-12 #7). Privy 3.52 fixes the two sign-in bugs
+# that the patch also fixed before (2026-11-30). The key names the exact
+# version, so an SDK bump fails the install until the patch is made again or
+# removed. apps/web/vite/privySdkPatch.test.ts fails
+# when the installed SDK does not carry every edit.
+patchedDependencies:
+  "@privy-io/react-auth@3.52.1": apps/web/patches/@privy-io__react-auth@3.52.1.patch
+
+# Security overrides. All three are transitive dependencies of the wallet
+# stack in apps/web, and each consumer pins a range too narrow to pick up the
+# fix on its own (@coinbase/cdp-sdk pins axios to an EXACT 1.16.0), so a plain
+# re-resolution cannot reach the patched version — these have to persist.
+#   axios >=1.20.0  GHSA-c29m-xwm3-cm6r, GHSA-mghh-pgcx-3jjj, GHSA-x97p-jq2g-jp4f,
+#                   GHSA-3pq3-5fj3-cg6v, GHSA-542g-h47m-68v8, GHSA-m8m8-qj5v-23w3,
+#                   GHSA-r4gj-5m52-g5wh (HIGH) + 5 moderate
+#   ws    >=8.21.0  GHSA-96hv-2xvq-fx4p (HIGH, fragment-flood memory DoS)
+#                   + GHSA-58qx-3vcg-4xpx
+#   uuid  >=11.1.1  GHSA-w5hq-g745-h8pq (missing buffer bounds check)
+# Every target clears the 3-day quarantine (published 2026-08-26, 08-07,
+# 04-29). Drop an entry once its consumer ships a fixed range of its own.
+#
+# `vite@5` is the same shape, for @leaguefun/docs. vitepress 1.6.4 — the
+# current STABLE release; 2.x is alpha only — pins `vite ^5.4.14`, and Vite 5
+# is end-of-life for every advisory below: the advisories' own fix lines read
+# `<= 6.4.2 -> fixed 6.4.3` with no 5.x backport, so being on 5.4.21 (the
+# newest 5.x there will ever be) fixes nothing. The scoped `vite@5` key
+# rewrites ONLY that resolution; apps/web and apps/admin are on Vite 8 and are
+# untouched.
+#   vite  >=6.4.6  GHSA-p4f5-76q4-ffq7 (CRITICAL, code execution on a dev server
+#                  reachable over the network, through the unescaped
+#                  `__vite-browser-external` id; floor raised 2026-11-16)
+#         >=6.4.5  GHSA-8g5g-mxqh-grgj (server.fs.deny bypassed with queries)
+#         >=6.4.4  (floor raised from 6.4.3 on 2026-10-21 for GHSA-587h-7wmj-h5pm,
+#                  GHSA-698v-4r3x-3vcv, GHSA-r825-w8mm-5pxw: launch-editor)
+#         >=6.4.3  GHSA-fx2h-pf6j-xcff (HIGH, server.fs.deny bypass on Windows
+#                  alternate paths) + GHSA-4w7w-66w2-5vf9 (path traversal in
+#                  optimized-deps .map handling) + GHSA-v6wh-96g9-6wx3
+#                  (launch-editor NTLMv2 hash disclosure on Windows), and
+#                  transitively GHSA-67mh-4wv8-2f99 (esbuild <=0.24.2, any
+#                  site can read dev-server responses).
+# Verified: vitepress 1.6.4 builds and serves clean on 6.4.3, and `pnpm audit`
+# goes from four advisories to zero. Drop this the moment vitepress ships a
+# stable release that depends on a patched Vite itself.
+#
+# `query-string >=9.5.0` — GHSA-vcc3-ghjq-m6fr (MEDIUM, denial of service via
+# exponential decoding of malformed percent-encoded input) in
+# `decode-uri-component`. The trace:
+#   wagmi -> @wagmi/connectors -> @walletconnect/utils -> query-string@7.1.3
+#     -> decode-uri-component ^0.2.2
+#
+# THE OVERRIDE IS ON THE CONSUMER, NOT ON THE VULNERABLE PACKAGE, and that is
+# the whole point of this entry. Overriding `decode-uri-component` directly —
+# the obvious move, and the one this PR tried first — SHIPS A BROKEN
+# query-string. Every patched release is ESM-only (`"type": "module"`, from
+# 0.3.0 on) while query-string 7 is CJS and does
+# `const decodeComponent = require('decode-uri-component')`. Under a bundler's
+# CJS/ESM interop that require yields the module NAMESPACE, not the function,
+# so the first `qs.parse()` throws `TypeError: decodeComponent is not a
+# function`. Measured, not reasoned about: bundled with the repo's own esbuild
+# and executed. There is no CJS release that carries the fix — the advisory's
+# first patched version is 0.5.0 and the line went ESM three versions before
+# it — so the version axis has no answer, only the consumer axis does.
+#
+# query-string 9.5.0 is ESM, and depends on `decode-uri-component ^0.5.0`
+# itself, so the fix arrives the way upstream intended rather than being
+# forced under a consumer that cannot take it. Same probe, same method:
+# bundled and run, `parse` round-trips `%C3%A5`/`%E2%82%AC` correctly and the
+# malformed `%E0%A4%A` the advisory is about returns rather than throwing.
+# `pnpm audit` goes from one advisory to zero.
+#
+# GHSA-qr28-fpjm-wq7f (HIGH, quadratic decode DoS, decode-uri-component
+# <=0.5.0) needs no entry of its own: 0.5.1 re-locks inside query-string's
+# `^0.5.0` range. Its API and module type are unchanged.
+#
+# Two things make a two-major bump under a transitive dependency safe here,
+# and they should be re-checked before this entry is widened:
+#   1. NOTHING IMPORTS IT. `query-string` is a stale declaration in
+#      @walletconnect/utils's package.json: no `dist` build of ANY installed
+#      copy (2.21.0, 2.21.1, 2.21.9, 2.22.4) imports or requires it, in either
+#      the ESM or the CJS entry, and it appears nowhere in apps/web's built
+#      bundle. It is installed weight, not running code — which is also why
+#      the advisory was never a live DoS for us.
+#   2. No first-party code imports it either.
+#
+# On the quarantine: 9.5.0 published 2026-08-06 and clears the 3-day window
+# comfortably. 9.5.1 published 2026-09-01 — the day this landed — and does
+# NOT, and the caret range still resolves to 9.5.0 rather than failing:
+# `minimumReleaseAge` holds a resolution back to the newest version that
+# clears the window instead of refusing the install outright. Worth recording,
+# because the comment above this block warns that a too-new LOCKFILE ENTRY
+# fails; a too-new CANDIDATE is simply skipped. A re-lock does not move a
+# pin that its range still satisfies, so 9.5.0 stays until a deliberate
+# `pnpm update query-string`.
+#
+# Drop this entry the moment @walletconnect/utils drops the dependency it does
+# not use, or bumps it itself.
+#
+# `jayson >=5.0.0` — GHSA-528h-pc64-c93x (MODERATE, O(depth²) DoS in
+# stream-json's pick/ignore/filter streamers). The trace:
+#   packages/solana -> @solana/web3.js@1.99.0 -> jayson ^4.3.0
+#     -> stream-json ^1.9.1
+# @anchor-lang/core reaches the same copy. @farcaster/miniapp-sdk 0.4 links it
+# only as an optional peer, and apps/web never imports its `/solana` subpath.
+# No stream-json fixes it under jayson 4: the patched 3.x line restricted its
+# `exports` map, and jayson 4's deep `require('stream-json/streamers/...')`
+# fails on it. jayson 5.0.0 removes stream-json, uuid and eyes outright.
+# @solana/web3.js is the only consumer and imports only
+# `jayson/lib/client/browser`, whose API is unchanged in 5.0.0: the diff is
+# the request-id generator, `uuid.v4` -> `crypto.randomUUID` with a
+# `getRandomValues` fallback. Only packages/solana executes it, in deploy
+# scripts and test RPC calls. No browser bundle contains it.
+# Drop this the moment @solana/web3.js pins jayson ^5 itself.
+overrides:
+  # Anchor 1.2.0 pins toml ^3, below every security fix line. Version 5.0.1
+  # keeps the CommonJS parse API and fixes GHSA-82x6-q7mm-w9cf,
+  # GHSA-v5mp-jgw5-2x6j, GHSA-h895-cgqg-jf52, GHSA-9j65-hcg3-gc64,
+  # GHSA-4qx8-w7c3-pj3p and GHSA-9qmh-m7c6-f92p. Published 2026-10-12;
+  # quarantine remains unchanged. Its one break (5.0.0) rejects integers past
+  # Number.MAX_SAFE_INTEGER, and Anchor.toml holds none.
+  # dev/solana-js-dependencies-test.cjs checks the resolved Anchor dependency,
+  # repository configuration, and each malicious-input regression.
+  # Remove when Anchor's own range reaches the fixes; re-run the same tests.
+  "@anchor-lang/core@1.2.0>toml": 5.0.1
+  axios: ^1.20.0
+  ws: ^8.21.3
+  uuid: ^11.1.1
+  "vite@5": ^6.4.6
+  query-string: ^9.5.0
+  jayson: ^5.0.0
+  # workbox-build 7.4.1 (the latest, under vite-plugin-pwa 2.0.0, also the
+  # latest) pins glob ^11.0.1. glob 11 is in GHSA-3g3m-2fjr-6pw4, and its
+  # minimatch 10 is in GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4.
+  # The target is glob 14, not 13.0.7: glob 13 requires minimatch ^10.2.2,
+  # and every minimatch 10 release is in both minimatch advisories. glob 14
+  # requires minimatch ^11.0.5, which resolves a fixed 11.0.8 or later.
+  # workbox-build calls only `globSync(pattern, { cwd, follow, ignore })`.
+  # The exact pin keeps a re-lock on a release that cleared the quarantine.
+  # The parent key holds a version, so a workbox-build bump drops this entry
+  # and `pnpm audit` reports the advisories again until you re-check it.
+  # Remove when workbox-build requires glob ^14.0.6 or later itself
+  # (GHSA-qxr8-q827-836c covers glob 13.0.5 to 14.0.5).
+  "workbox-build@7.4.1>glob": 14.0.6

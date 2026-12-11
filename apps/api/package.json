@@ -1,0 +1,11 @@
+{
+  "name": "@leaguefun/api",
+  "private": true,
+  "license": "BUSL-1.1",
+  "scripts": {
+    "check": "go build ./... && go vet ./... && go test -race ./...",
+    "test": "go test ./...",
+    "test:cov": "./scripts/coverage.sh",
+    "dev": "go run ./api"
+  }
+}

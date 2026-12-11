@@ -1,0 +1,70 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "extends": ["//"],
+  // Go tests here read these files outside apps/api. Turbo hashes only the
+  // package's own files, so a change to one of them alone would replay a
+  // cached PASS. pkg/config/turboinputs_test.go fails when a test reads a
+  // path that this list misses. Keep the three lists equal.
+  "tasks": {
+    "check": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/.github/workflows/deploy-api.yml",
+        "$TURBO_ROOT$/apps/admin/src/lib/bots.ts",
+        "$TURBO_ROOT$/.github/workflows/deploy-pages.yml",
+        "$TURBO_ROOT$/apps/web/edge/pageMeta.ts",
+        "$TURBO_ROOT$/deploy/**",
+        "$TURBO_ROOT$/packages/contracts/deployments/**",
+        "$TURBO_ROOT$/packages/contracts/foundry.toml",
+        "$TURBO_ROOT$/packages/contracts/src/**",
+        "$TURBO_ROOT$/packages/contracts/test/fixtures/base-mainnet/contracts/LegacyGateway.sol",
+        "$TURBO_ROOT$/packages/core/src/eligibility.ts",
+        "$TURBO_ROOT$/packages/core/src/notifications.matchCopy.json",
+        "$TURBO_ROOT$/packages/core/src/signup.ts",
+        "$TURBO_ROOT$/packages/core/src/username.ts",
+        "$TURBO_ROOT$/packages/tokens/src/tokens.ts",
+        "$TURBO_ROOT$/pnpm-workspace.yaml"
+      ]
+    },
+    "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/.github/workflows/deploy-api.yml",
+        "$TURBO_ROOT$/apps/admin/src/lib/bots.ts",
+        "$TURBO_ROOT$/.github/workflows/deploy-pages.yml",
+        "$TURBO_ROOT$/apps/web/edge/pageMeta.ts",
+        "$TURBO_ROOT$/deploy/**",
+        "$TURBO_ROOT$/packages/contracts/deployments/**",
+        "$TURBO_ROOT$/packages/contracts/foundry.toml",
+        "$TURBO_ROOT$/packages/contracts/src/**",
+        "$TURBO_ROOT$/packages/contracts/test/fixtures/base-mainnet/contracts/LegacyGateway.sol",
+        "$TURBO_ROOT$/packages/core/src/eligibility.ts",
+        "$TURBO_ROOT$/packages/core/src/notifications.matchCopy.json",
+        "$TURBO_ROOT$/packages/core/src/signup.ts",
+        "$TURBO_ROOT$/packages/core/src/username.ts",
+        "$TURBO_ROOT$/packages/tokens/src/tokens.ts",
+        "$TURBO_ROOT$/pnpm-workspace.yaml"
+      ]
+    },
+    "test:cov": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/.github/workflows/deploy-api.yml",
+        "$TURBO_ROOT$/apps/admin/src/lib/bots.ts",
+        "$TURBO_ROOT$/.github/workflows/deploy-pages.yml",
+        "$TURBO_ROOT$/apps/web/edge/pageMeta.ts",
+        "$TURBO_ROOT$/deploy/**",
+        "$TURBO_ROOT$/packages/contracts/deployments/**",
+        "$TURBO_ROOT$/packages/contracts/foundry.toml",
+        "$TURBO_ROOT$/packages/contracts/src/**",
+        "$TURBO_ROOT$/packages/contracts/test/fixtures/base-mainnet/contracts/LegacyGateway.sol",
+        "$TURBO_ROOT$/packages/core/src/eligibility.ts",
+        "$TURBO_ROOT$/packages/core/src/notifications.matchCopy.json",
+        "$TURBO_ROOT$/packages/core/src/signup.ts",
+        "$TURBO_ROOT$/packages/core/src/username.ts",
+        "$TURBO_ROOT$/packages/tokens/src/tokens.ts",
+        "$TURBO_ROOT$/pnpm-workspace.yaml"
+      ]
+    }
+  }
+}

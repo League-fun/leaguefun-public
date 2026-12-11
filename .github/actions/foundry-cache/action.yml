@@ -1,0 +1,63 @@
+name: cache foundry build
+description: >
+  Restore, or save, forge's incremental build cache (packages/contracts/cache +
+  packages/contracts/out) for one compiled profile.
+
+# One definition of the key, so no call site can drift onto a key that never
+# hits.
+#
+# `profile` names the lineage: the default profile (via_ir, 2000 runs) and
+# contracts-coverage's --ir-minimum profile compile different artifacts.
+#
+# Restore is the default. Save only from the job whose build is the full,
+# plain `forge build` of that profile, after it. Any other job can leave
+# a partial or differently configured build in out/ (slither's
+# crytic-compile does), and the first job to finish wins an exact key that
+# nothing then overwrites: every later run restores it and recompiles anyway.
+#
+# The key carries a version. Bump it to abandon an entry that is known bad.
+inputs:
+  profile:
+    description: Cache lineage name, e.g. "default" or "irmin".
+    required: true
+  save:
+    description: '"true" saves the current build under the key; otherwise the step restores.'
+    required: false
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - id: key
+      shell: bash
+      run: |
+        echo "prefix=foundry-v2-${{ inputs.profile }}-${{ runner.os }}-" >> "$GITHUB_OUTPUT"
+        echo "key=foundry-v2-${{ inputs.profile }}-${{ runner.os }}-${{ hashFiles('packages/contracts/src/**', 'packages/contracts/lib/**', 'packages/contracts/foundry.toml', 'packages/contracts/remappings.txt') }}" >> "$GITHUB_OUTPUT"
+
+    - if: inputs.save != 'true'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          packages/contracts/cache
+          packages/contracts/out
+        key: ${{ steps.key.outputs.key }}
+        restore-keys: ${{ steps.key.outputs.prefix }}
+
+    # Cache keys are immutable, so skip the upload when the key already exists.
+    - id: probe
+      if: inputs.save == 'true'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          packages/contracts/cache
+          packages/contracts/out
+        key: ${{ steps.key.outputs.key }}
+        lookup-only: true
+
+    - if: inputs.save == 'true' && steps.probe.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          packages/contracts/cache
+          packages/contracts/out
+        key: ${{ steps.key.outputs.key }}

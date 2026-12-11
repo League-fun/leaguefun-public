@@ -1,0 +1,41 @@
+{
+  "name": "@leaguefun/admin",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "check": "tsc --noEmit && biome check . && ./scripts/check-style.sh && ./scripts/check-sentry-dormant.sh && vitest run",
+    "test": "vitest run",
+    "test:cov": "vitest run --coverage",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@leaguefun/core": "workspace:*",
+    "@leaguefun/tokens": "workspace:*",
+    "@leaguefun/ui": "workspace:*",
+    "@sentry/react": "^11.9.0",
+    "@tanstack/react-query": "^5.102.8",
+    "qrcode": "^1.5.4",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-router": "^8.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.11",
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.2.7",
+    "@vitejs/plugin-react": "^6.1.1",
+    "@vitest/coverage-v8": "^5.0.5",
+    "jsdom": "^31.0.1",
+    "tailwindcss": "^4.1.11",
+    "typescript": "^6.0.3",
+    "vite": "^8.2.2",
+    "vitest": "^5.0.5"
+  },
+  "license": "BUSL-1.1"
+}

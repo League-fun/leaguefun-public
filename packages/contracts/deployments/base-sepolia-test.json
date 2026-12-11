@@ -1,0 +1,17 @@
+{
+  "_comment": "The Base Sepolia Gateway of the test stack (deploy/test/config.yaml). It replaces the proxy in base-sepolia.json, whose admin and maintainer key is lost; the test database started empty on this proxy.",
+  "chainId": 84532,
+  "proxy": "0x485ec8f750CbeE5A0F7002f659967EeaE78B9071",
+  "implementation": "0x2fFCdD58BcCFbb4Af0AF821c073b499142e3AAfb",
+  "eventShapes": {
+    "note": "The live implementation is the candidate Gateway. It emits the three-parameter event.",
+    "LeagueCreated": "LeagueCreated(uint256,address,uint256)"
+  },
+  "_verified": {
+    "when": "2026-10-19, block 48335247, https://sepolia.base.org, all reads read-only",
+    "chainId": "eth_chainId -> 84532",
+    "implementation": "ERC-1967 implementation slot -> 0x2ffcdd58bccfbb4af0af821c073b499142e3aafb",
+    "roles": "ADMIN and MAINTAINER on 0x2756073A8f9e6aF22C61672b4436CD27619C0984, SIGNER on 0x57EE9d4a6ED17B2817C686917089948363F00138",
+    "deployment": "script/ops/DeployGateway.s.sol, blocks 48317023 (implementation) and 48317024 (proxy)"
+  }
+}

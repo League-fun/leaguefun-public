@@ -1,0 +1,46 @@
+{
+  "protocol": "league.fun/deployment-identity/v1",
+  "deployments": [
+    {
+      "name": "evm-example",
+      "family": "evm",
+      "chain_id": "8453",
+      "network_identity": "0x0000000000000000000000000000000000000000000000000000000000002105",
+      "execution_address": "0x1111111111111111111111111111111111111111",
+      "domain": "0x563c0aec278a3c0b0e6263242bff652556e4213467552dc050256f6175fea873",
+      "deployment_id": "lfd1_563c0aec278a3c0b0e6263242bff652556e4213467552dc050256f6175fea873"
+    },
+    {
+      "name": "solana-example",
+      "family": "solana",
+      "genesis_hash": "1thX6LZfHDZZKUs92febYZhYRcXddmzfzF2NvTkPNE",
+      "network_identity": "0x000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "execution_address": "3ARMH9zfVCnU2TKiphU4xcEyWdA45fc1sjKEtYMdf3gr",
+      "execution_address_bytes": "0x202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+      "configuration_address": "5KporntzQkHiVMKxnFuUGcwPKhtVdhaFkneEkhnoZi1U",
+      "configuration_address_bytes": "0x404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f",
+      "domain": "0xcf81e6412632cc5d6e612873c4fa047fe67ddf17d9e79f2c3ff657e1a545d73e",
+      "deployment_id": "lfd1_cf81e6412632cc5d6e612873c4fa047fe67ddf17d9e79f2c3ff657e1a545d73e"
+    }
+  ],
+  "base58_cases": [
+    {
+      "name": "all-zero-32-byte-value",
+      "text": "11111111111111111111111111111111",
+      "bytes": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "valid_native_identifier": false
+    },
+    {
+      "name": "leading-zero-32-byte-value",
+      "text": "1thX6LZfHDZZKUs92febYZhYRcXddmzfzF2NvTkPNE",
+      "bytes": "0x000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "valid_native_identifier": true
+    },
+    {
+      "name": "maximum-32-byte-value",
+      "text": "JEKNVnkbo3jma5nREBBJCDoXFVeKkD56V3xKrvRmWxFG",
+      "bytes": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "valid_native_identifier": true
+    }
+  ]
+}

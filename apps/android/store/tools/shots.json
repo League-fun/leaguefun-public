@@ -1,0 +1,60 @@
+{
+  "scope": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+  "captures": {
+    "leagues": { "path": "/leagues" },
+    "draft": {
+      "path": "/leagues/{upcoming}/draft",
+      "steps": ["pick:Captain: SOL", "pick:Starter: BTC", "pick:Starter: ETH", "pick:Starter: HYPE", "pick:Starter: DOGE", "hideJoinBar"]
+    },
+    "live": { "path": "/leagues/{live}", "scrollY": 560 },
+    "leaderboard": { "path": "/leaderboard" },
+    "rewardhub": { "path": "/reward-hub" },
+    "upcoming": { "path": "/leagues/{upcoming}" },
+    "howto": { "path": "/how-to-play" }
+  },
+  "banner": { "front": "leagues", "back": "draft" },
+  "screens": [
+    {
+      "capture": "leagues",
+      "title": "Fantasy sports<br><span class='accent'>for crypto</span>",
+      "sub": "New leagues every day, on Solana.",
+      "coins": [["bitcoin", 60, 640, 120, 0, -14], ["solana", 905, 820, 104, 0, 10], ["dogwifcoin", 925, 520, 70, 3], ["bonk", 70, 1180, 80, 2]]
+    },
+    {
+      "capture": "draft",
+      "title": "Pick 5 coins.<br><span class='accent'>Name a captain.</span>",
+      "sub": "Your captain scores double. Call each coin up or down.",
+      "coins": [["pepe", 60, 720, 96, 0, -10], ["bonk", 930, 980, 90, 0, 12]]
+    },
+    {
+      "capture": "live",
+      "title": "Climb the table<br><span class='accent'>live</span>",
+      "sub": "Follow every price move as your rank changes.",
+      "coins": [["hyperliquid", 930, 690, 92, 0, 8], ["sui", 50, 1050, 80, 2]]
+    },
+    {
+      "capture": "leaderboard",
+      "title": "One global<br><span class='accent'>leaderboard</span>",
+      "sub": "Earn XP in every league and climb the ranks.",
+      "coins": [["bitcoin", 930, 700, 96, 0, 12], ["chainlink", 50, 1000, 80, 2]]
+    },
+    {
+      "capture": "rewardhub",
+      "title": "Quests, streaks<br><span class='accent'>and XP</span>",
+      "sub": "Complete quests and invite friends to level up.",
+      "coins": [["jupiter-exchange-solana", 60, 690, 92, 0, -10], ["pudgy-penguins", 930, 1060, 86, 1.5]]
+    },
+    {
+      "capture": "upcoming",
+      "title": "On-chain<br><span class='accent'>start to finish</span>",
+      "sub": "A Solana program holds the pool and pays the winners.",
+      "coins": [["usd-coin", 70, 700, 110, 0, -8], ["solana", 920, 1000, 92, 1]]
+    },
+    {
+      "capture": "howto",
+      "title": "No seed phrase.<br><span class='accent'>No gas.</span>",
+      "sub": "Sign in with email or X. Your wallet is ready in seconds.",
+      "coins": [["pump-fun", 930, 720, 92, 0, 8], ["solana", 50, 1060, 86, 1.5]]
+    }
+  ]
+}

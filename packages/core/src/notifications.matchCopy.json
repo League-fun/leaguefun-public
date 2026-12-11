@@ -1,0 +1,192 @@
+{
+  "note": "The copy is still written twice — TypeScript in notifications.ts, Go in push.go — because the service worker that shows a push cannot import packages/core. This file is the one list of cases both implementations are tested against: notifications.matchCopy.test.ts renders each one through describeNotification, and matchcopy_conformance_test.go renders the same one through the push dispatcher. Both must produce this exact title, body and url, so a wording change on either side that is not mirrored on the other fails that side's own suite. A case whose payload omits a key (rather than setting it to a falsy value) is testing the fallback for a field the wire never actually sends — see MatchResultPayload's doc in apps/api/pkg/notifications/notifications.go for why that gap is real for the panel (which renders any historical row) and synthetic for push (which only ever renders what the scheduler just serialized). Every field the two implementations CAN agree on missing is covered here; a 'score' whose JSON type is wrong (not a number at all, e.g. a string) is not — that fails Go's initial json.Unmarshal before matchMessage ever runs, landing on the same 'malformed payload degrades to silence' contract every other notification type in push.go already has, so there is no fallback text to pin for it.",
+  "requiredCaseNames": [
+    "win names the opponent and both scores",
+    "loss leads with the opponent",
+    "a red round keeps the minus signs",
+    "a draw says drawn and never says beat",
+    "a bye explains itself",
+    "a missing username degrades to a generic opponent",
+    "a missing league name degrades to a generic league",
+    "a missing round number falls back to a generic round",
+    "a missing league id falls back to the leagues list",
+    "a missing score falls back to no scoreline",
+    "a missing score never fakes a draw against a zero opponent score"
+  ],
+  "cases": [
+    {
+      "name": "win names the opponent and both scores",
+      "type": "match_won",
+      "payload": {
+        "league_id": "11111111-1111-4111-8111-111111111111",
+        "league_name": "Degen Summer",
+        "round_number": 3,
+        "opponent_username": "satoshi",
+        "score": 0.124,
+        "opponent_score": 0.091,
+        "automatic_win": false
+      },
+      "title": "Round 3 won",
+      "body": "You beat satoshi, +12.4% to +9.1%. Degen Summer.",
+      "url": "/leagues/11111111-1111-4111-8111-111111111111#match-history"
+    },
+    {
+      "name": "loss leads with the opponent",
+      "type": "match_lost",
+      "payload": {
+        "league_id": "11111111-1111-4111-8111-111111111111",
+        "league_name": "Degen Summer",
+        "round_number": 4,
+        "opponent_username": "satoshi",
+        "score": 0.091,
+        "opponent_score": 0.124,
+        "automatic_win": false
+      },
+      "title": "Round 4 lost",
+      "body": "satoshi beat you, +12.4% to +9.1%. Degen Summer.",
+      "url": "/leagues/11111111-1111-4111-8111-111111111111#match-history"
+    },
+    {
+      "name": "a red round keeps the minus signs",
+      "type": "match_won",
+      "payload": {
+        "league_id": "11111111-1111-4111-8111-111111111111",
+        "league_name": "Degen Summer",
+        "round_number": 8,
+        "opponent_username": "satoshi",
+        "score": -0.02,
+        "opponent_score": -0.05,
+        "automatic_win": false
+      },
+      "title": "Round 8 won",
+      "body": "You beat satoshi, -2.0% to -5.0%. Degen Summer.",
+      "url": "/leagues/11111111-1111-4111-8111-111111111111#match-history"
+    },
+    {
+      "name": "a draw says drawn and never says beat",
+      "type": "match_lost",
+      "payload": {
+        "league_id": "11111111-1111-4111-8111-111111111111",
+        "league_name": "Degen Summer",
+        "round_number": 5,
+        "opponent_username": "satoshi",
+        "score": 0.1,
+        "opponent_score": 0.1,
+        "automatic_win": false
+      },
+      "title": "Round 5 drawn",
+      "body": "You and satoshi tied on +10.0%. Degen Summer.",
+      "url": "/leagues/11111111-1111-4111-8111-111111111111#match-history",
+      "must_not_contain": ["beat", "lost"]
+    },
+    {
+      "name": "a bye explains itself",
+      "type": "match_won",
+      "payload": {
+        "league_id": "11111111-1111-4111-8111-111111111111",
+        "league_name": "Degen Summer",
+        "round_number": 6,
+        "opponent_username": "",
+        "score": 0.075,
+        "opponent_score": null,
+        "automatic_win": true
+      },
+      "title": "Round 6 won",
+      "body": "You had no opponent this round — the points are yours. Degen Summer.",
+      "url": "/leagues/11111111-1111-4111-8111-111111111111#match-history"
+    },
+    {
+      "name": "a missing username degrades to a generic opponent",
+      "type": "match_won",
+      "payload": {
+        "league_id": "11111111-1111-4111-8111-111111111111",
+        "league_name": "Degen Summer",
+        "round_number": 7,
+        "opponent_username": "",
+        "score": 0.12,
+        "opponent_score": 0.09,
+        "automatic_win": false
+      },
+      "title": "Round 7 won",
+      "body": "You beat your opponent, +12.0% to +9.0%. Degen Summer.",
+      "url": "/leagues/11111111-1111-4111-8111-111111111111#match-history"
+    },
+    {
+      "name": "a missing league name degrades to a generic league",
+      "type": "match_won",
+      "payload": {
+        "league_id": "11111111-1111-4111-8111-111111111111",
+        "league_name": "",
+        "round_number": 9,
+        "opponent_username": "satoshi",
+        "score": 0.12,
+        "opponent_score": 0.09,
+        "automatic_win": false
+      },
+      "title": "Round 9 won",
+      "body": "You beat satoshi, +12.0% to +9.0%. Your league.",
+      "url": "/leagues/11111111-1111-4111-8111-111111111111#match-history"
+    },
+    {
+      "name": "a missing round number falls back to a generic round",
+      "type": "match_won",
+      "payload": {
+        "league_id": "11111111-1111-4111-8111-111111111111",
+        "league_name": "Degen Summer",
+        "opponent_username": "satoshi",
+        "score": 0.12,
+        "opponent_score": 0.09,
+        "automatic_win": false
+      },
+      "title": "Your round won",
+      "body": "You beat satoshi, +12.0% to +9.0%. Degen Summer.",
+      "url": "/leagues/11111111-1111-4111-8111-111111111111#match-history"
+    },
+    {
+      "name": "a missing league id falls back to the leagues list",
+      "type": "match_won",
+      "payload": {
+        "league_name": "Degen Summer",
+        "round_number": 10,
+        "opponent_username": "satoshi",
+        "score": 0.12,
+        "opponent_score": 0.09,
+        "automatic_win": false
+      },
+      "title": "Round 10 won",
+      "body": "You beat satoshi, +12.0% to +9.0%. Degen Summer.",
+      "url": "/leagues#match-history"
+    },
+    {
+      "name": "a missing score falls back to no scoreline",
+      "type": "match_won",
+      "payload": {
+        "league_id": "11111111-1111-4111-8111-111111111111",
+        "league_name": "Degen Summer",
+        "round_number": 11,
+        "opponent_username": "satoshi",
+        "opponent_score": 0.09,
+        "automatic_win": false
+      },
+      "title": "Round 11 won",
+      "body": "You beat satoshi. Degen Summer.",
+      "url": "/leagues/11111111-1111-4111-8111-111111111111#match-history"
+    },
+    {
+      "name": "a missing score never fakes a draw against a zero opponent score",
+      "type": "match_lost",
+      "payload": {
+        "league_id": "11111111-1111-4111-8111-111111111111",
+        "league_name": "Degen Summer",
+        "round_number": 12,
+        "opponent_username": "satoshi",
+        "opponent_score": 0,
+        "automatic_win": false
+      },
+      "title": "Round 12 lost",
+      "body": "satoshi beat you. Degen Summer.",
+      "url": "/leagues/11111111-1111-4111-8111-111111111111#match-history",
+      "must_not_contain": ["tied", "drawn"]
+    }
+  ]
+}

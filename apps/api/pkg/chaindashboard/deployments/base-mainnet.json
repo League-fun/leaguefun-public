@@ -1,0 +1,104 @@
+{
+  "_comment": "Source of truth for the LIVE Base mainnet Gateway deployment. Every value below was verified against the chain (read-only) — see _verified for how. Update this file only after an executed on-chain change, and re-verify every touched value.",
+  "chainId": 8453,
+  "proxy": "0xc62D6349D3564BD06acE93F1c1Ab6De30eDd85EB",
+  "_reported": {
+    "deployBlock": 48495195,
+    "note": "Operator-supplied on 2026-09-16. The observed successful deployment receipt is in block 48495196, so this report is one block earlier. Snapshot scans retain this value as a safe inclusive start."
+  },
+  "_observedDeployment": {
+    "block": 48495196,
+    "blockHash": "0x152f44ee2f9b723a288222f5ffa15fc49ba6386694a184a45e96a9d7d595755a",
+    "transaction": "0x7722b0e97d29e5c646c4c04cd0af57c4522e07a735bb3f9c1da08855607b2e1b",
+    "receiptStatus": "0x1",
+    "receiptContractAddress": "0xc62d6349d3564bd06acE93F1c1Ab6De30eDd85EB",
+    "note": "Read-only https://mainnet.base.org receipt and address-filtered log check on 2026-09-16. The receipt is a top-level contract creation and its six initialization logs are emitted by this proxy in block 48495196."
+  },
+  "implementation": "0x07B84003c16218903385dfe6Be7F82e618a7038C",
+  "eventShapes": {
+    "note": "The event signature the LIVE implementation emits, written exactly as the indexer hashes it to topic[0]. Solidity event names are capitalized, so this lowercase key can never collide with one. apps/api/scheduler/legacytopic_retirement_test.go reads these entries to decide whether the backend still needs its legacy LeagueCreated decode, and fails the build when no deployment emits the legacy shape any more. script/ops/check-event-shape.sh re-verifies each entry against the deployed bytecode. Update only after an executed upgrade, and re-verify.",
+    "LeagueCreated": "LeagueCreated(uint256,address,uint256)"
+  },
+  "roles": {
+    "admin": "0xd471f25cbCcA149d4Ece985bB0341040eA4df2aE",
+    "maintainer": "0x487701BC69D785B0f6A23909d1C3Bf1127F7E4d6",
+    "signer": "0xF87f11BD607Fac8144eb7A3f0696f8b114686820"
+  },
+  "feeRecipient": "0xdEFE181aCe7738005100aaF92d347aED557310a8",
+  "paymentToken": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "proPrice": "100000000",
+  "voucherTypehash": "0x66aa4ea1c542ce3968744d555fb11b542e18c4bdd621f10a9ee12bb4bfb51e4d",
+  "layoutBaselineRef": {
+    "file": "deployments/base-mainnet.layout.json",
+    "note": "Authoritative storage layout of the LIVE implementation. New source may only APPEND entries after this baseline; script/ops/check-layout.sh enforces the prefix rule. The 2026-10-22 upgrade appended slots 16-18 (_merkleLiability, _merkleLeagues, _settlementClaimed) after the 14 entries of the prior implementation, which stay unchanged in slots 0-15."
+  },
+  "sourceProvenance": {
+    "repo": "League-fun/leaguefun",
+    "commit": "1cc31e27b8852f350891cb8bcfb8ce55277e3ea7",
+    "path": "packages/contracts/src/Gateway.sol",
+    "note": "The live implementation is this repository's Gateway at the signed-off commit 1cc31e27, built with foundry.toml's settings (solc 0.8.24, optimizer 2000, via-ir, paris). script/ops/ProposeUpgrade.s.sol and ApproveUpgrade.s.sol both confirmed matchesReviewedGateway: the runtime code equals a fresh build except the UUPS __self immutables. Live since the upgrade: Merkle-settlement leagues (createLeagueV2, applyLeagueV2, publishSettlement, claimSettlement, claimSettlements), sponsorLeague for Merkle leagues, the 3-param LeagueCreated, and whenNotPaused on distribute."
+  },
+  "fixtureProvenance": {
+    "availableRepo": "git@github.com:DeDraft/leaguefun-web3.git",
+    "availableTip": "b8ea61feaf6ac5f1486334892d4b377aece91e8b",
+    "upstreamPath": "contracts/Gateway.sol",
+    "gitBlob": "d227eb092345d3604fea9c336d574814c3518956",
+    "fixture": "test/fixtures/base-mainnet/contracts/LegacyGateway.sol",
+    "verificationStatus": "Verified in the pinned repository tools image at Base block 50949315. Exact executable runtime match after the two compiler-declared UUPS immutable substitutions; compiled and live runtimes both have canonical solc 0.8.24 CBOR metadata. The complete block-pinned state report reconciled every event-derived league, participant membership, claimable, referral, and nonce with storage. This does not replace the historical 2baa1dd evidence.",
+    "verifiedBlock": 50949315,
+    "verifiedBlockHash": "0x23acb118bdb68f6865cc5ae6437bf252fc0fa6b330aa5d4faf779d251fadcf03",
+    "implementationCodeHash": "0x8b1add351bb3019e01958970bf5d5023a112a2ecc347fec9c82dfc9d90fb88ad",
+    "evidence": "deployments/evidence/base-mainnet-50949315-23acb118bdb68f6865cc5ae6437bf252fc0fa6b330aa5d4faf779d251fadcf03.json",
+    "evidenceSha256": "4370ece3a4a1228b16ccb0b73893a0bd3410394e84c9351ab4337695fe274993",
+    "scope": "The prior implementation 0x3830b30c3930fbFDFE6f211Fbb2ECc194a0021e6, which the upgrade replaced. The fork rehearsal reconstructs that implementation's state; it stays the reference for the legacy leagues and balances that existed before 2026-10-22."
+  },
+  "retired": {
+    "proxy": "0x0443Dc971f0c5d2E36687Bd17F9E546C9E64E97a",
+    "implementation": "0x662cf179b318f7485c5eb1b60d89227e3a43f3d4",
+    "paused": true,
+    "note": "First mainnet deployment; replaced by a fresh deploy (NOT an upgrade). Paused; claim() is whenNotPaused on its code, so residual claimables are frozen while paused. Wind-down runbook: docs/KEYS.md section 2.14."
+  },
+  "priorImplementations": [
+    {
+      "implementation": "0x3830b30c3930fbFDFE6f211Fbb2ECc194a0021e6",
+      "note": "Shape B (leaguefun-web3 contracts/Gateway.sol @ 2baa1dd, 9-field voucher, treasury seeding, 2-param LeagueCreated). Live from the ~2026-08-26/27 upgrade until the two-step upgrade in block 52949732 on 2026-10-22. Its byte-verified fixture is test/fixtures/base-mainnet/contracts/LegacyGateway.sol."
+    },
+    {
+      "implementation": "0x048261690bcbe320CeF62Be93111320d5A311D9C",
+      "note": "Pre-Shape-B impl (8-field voucher 0x29586ca1..., no treasury seeding). Source: leaguefun-web3 contracts/Gateway.sol @ e7603b6, byte-verified 2026-08-18 at block 50140876. Replaced by the two-step Shape-B upgrade executed ~2026-08-26/27; superseded in this file 2026-09-01."
+    }
+  ],
+  "_verified": {
+    "when": "2026-10-22, blocks 52949732-52949769, RPC https://mainnet.base.org, all reads via cast (read-only). Previous full verification: 2026-09-01, blocks 50735040-50735283, against the prior implementation.",
+    "reportedDeployBlock": "Operator supplied 48495195 on 2026-09-16. Read-only receipt 0x7722b0e97d29e5c646c4c04cd0af57c4522e07a735bb3f9c1da08855607b2e1b has status 0x1, contractAddress equal to this proxy, and block 48495196 (hash 0x152f44ee2f9b723a288222f5ffa15fc49ba6386694a184a45e96a9d7d595755a). The snapshot scan starts inclusively at the earlier reported block.",
+    "chainId": "cast chain-id -> 8453",
+    "implementation": "cast storage <proxy> 0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc (ERC-1967 impl slot) -> 0x07B8...038C from block 52949732; the slot still held 0x3830...21e6 at block 52949731. The Upgraded(address) log of approve transaction 0x38269d10...0f27 names the same address.",
+    "implementationSource": "ProposeUpgrade.s.sol (before the proposal) and ApproveUpgrade.s.sol (against the pending proposal) both passed 'runtime matches the reviewed Gateway build' for this repository's src/Gateway.sol at 1cc31e27. keccak256(cast code <impl>) = 0x5bc32f8aedb0c9257fe7edfd0d3912d5be9d2f715935844757744ece4e1b95d7.",
+    "roles.admin": "cast call <proxy> 'hasRole(bytes32,address)' 0x00 <adminSafe> -> true at block 52949769, after the upgrade; the Safe holds NEITHER MAINTAINER_ROLE nor SIGNER_ROLE (both false; admin uses the onlyRoleOrAdmin bypass)",
+    "roles.maintainer": "cast call 'hasRole(keccak256(MAINTAINER_ROLE), <maintainer>)' -> true at block 52949769",
+    "roles.signer": "cast call 'hasRole(keccak256(SIGNER_ROLE), <signer>)' -> true at block 52949769; cast code <signer> -> 0x (EOA, required: voucher check is ECDSA recover, not EIP-1271)",
+    "feeRecipient": "cast call <proxy> 'feeRecipient()' -> 0xdEFE...10a8 at block 52949769",
+    "paymentToken": "cast call <proxy> 'paymentToken()' -> 0x8335...2913 (canonical Base USDC)",
+    "proPrice": "cast call <proxy> 'proPrice()' -> 100000000 (100 USDC) at block 52949769",
+    "voucherTypehash": "cast call <proxy> 'VOUCHER_TYPEHASH()' -> 0x66aa4ea1...1e4d at block 52949769, unchanged by the upgrade.",
+    "featureFingerprint": "script/ops/check-event-shape.sh and validate-live.sh on 2026-10-22: the 3-param LeagueCreated is live and no other shape; treasury seeding and sponsorLeague are live; the voucher shape matches the repo source.",
+    "eventShapes": "2026-10-22, after block 52949732: script/ops/check-event-shape.sh resolves the implementation from the proxy slot and finds keccak256('LeagueCreated(uint256,address,uint256)') in its code. The scheduler on the production box reported the same at boot.",
+    "paused": "cast call <proxy> 'paused()' -> false at block 52949769",
+    "pendingUpgrade": "cast call <proxy> 'pendingUpgrade()' -> empty (exists=false) at block 52949769, after the approval",
+    "solvency": "Block 52949769: USDC balanceOf(proxy)=271615600 == totalClaimable()=90515600 + activePrizepool()=42750000 + referralPool()=18350000 + excess 120000000, and merkleLiability()=0. Identical to the rehearsal snapshot at block 52946867, before the upgrade.",
+    "layoutBaseline": "forge inspect src/Gateway.sol:Gateway storage at 1cc31e27 == deployments/base-mainnet.layout.json: the prior 14 entries in slots 0-15 unchanged, then _merkleLiability (16), _merkleLeagues (17), _settlementClaimed (18).",
+    "retired.proxy": "cast storage <oldProxy> <impl slot> -> 0x662c...f3d4; cast call 'paused()' -> true"
+  },
+  "upgrade": {
+    "executed": "2026-10-22",
+    "deployer": "0x487701BC69D785B0f6A23909d1C3Bf1127F7E4d6",
+    "proposeTransaction": "0x2688831a04b11e019ba050c32614b2953c263d6001a0a973d9a17dfa6bd8c743",
+    "proposeBlock": 52948869,
+    "approveTransaction": "0x38269d10c6520f77d3b7428472673e3438dd12a380da3979ce818701df320f27",
+    "approveBlock": 52949732,
+    "approveBlockHash": "0x05be49d9182c48ead168b86a453bafb8b1bd3441fff3dc9bb709321cd98e677c",
+    "approvedBy": "ADMIN Safe 0xd471f25cbCcA149d4Ece985bB0341040eA4df2aE, nonce 4, 2 of 2 owners",
+    "data": "0x",
+    "rehearsal": "script/ops/rehearse-base-mainnet-fork.sh at block 52946867 (hash 0x6df46933cf961a0d15f5b2b41b9a1755333e8e522be8a305db6cf0b5d2d56368) on the deployed commit 1cc31e27, green"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "leaguefun-tools-pnpm",
+  "private": true,
+  "description": "The pnpm that dev/Dockerfile installs with npm ci. package-lock.json pins its bytes; dev/check-pins.sh holds it equal to packageManager and to pnpm-lock.yaml. The image installs it with --ignore-scripts and links the native binary itself.",
+  "dependencies": {
+    "pnpm": "12.24.0"
+  }
+}

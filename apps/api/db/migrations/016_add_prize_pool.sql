@@ -1,0 +1,15 @@
+-- lf:migration destructive
+-- Issue #164: persist each league's net on-chain prize pool so the leaderboard
+-- payout preview reads it from the DB instead of making a per-request eth_call.
+--
+-- prize_pool is the net pool in the payment token's ATOMIC units (decimal
+-- string), already excluding the 5% owner fee — i.e. the running sum of
+-- Gateway PlayerApplied.prizePoolContribution, which equals
+-- Gateway.getLeague().prizepool. The scheduler credits it on each confirmed
+-- application and reconciles it from chain at startup.
+--
+-- Default '0': new leagues start empty and are summed exactly from events.
+-- Pre-existing rows get '0' here and are backfilled from chain by the
+-- scheduler's startup reconcile; until then the read path falls back to the
+-- entry-fee estimate, so a '0' legacy row never renders worse than before.
+ALTER TABLE leagues ADD COLUMN IF NOT EXISTS prize_pool TEXT NOT NULL DEFAULT '0';

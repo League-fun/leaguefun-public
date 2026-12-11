@@ -1,0 +1,28 @@
+.vscode
+.env
+node_modules
+tests/deno.local.json
+pkg/gateway/gateway.go
+pkg/gateway/erc20.go
+config/config.env
+config/secrets.env
+config/secrets.yaml
+# Issue #232: config.yaml is now a single per-server, non-secret file
+# (merged app config + scheduler tuning), delivered fresh per environment
+# just like secrets.yaml already was — untracked, bind-mounted at runtime.
+# See config/config.example.yaml for the tracked template.
+config/config.yaml
+
+# cmd/<name> build artifacts (default `go build` output is the binary name in cwd)
+/influencer
+
+# compiled cmd/migrate binary from `go build ./cmd/migrate`
+/migrate
+
+# Automated Postgres dumps (issue #252) — the db-backup sidecar writes gzipped
+# SQL here via a host bind-mount. Never commit the dumps; Docker creates the dir
+# on `up` if absent.
+/db-backups/
+
+# Written by dev/lib/bindings.sh beside the generated bindings.
+pkg/gateway/.bindings.stamp

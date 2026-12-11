@@ -1,0 +1,147 @@
+chain_sync_state.id | boolean | NOTNULL | true
+chain_sync_state.last_processed_block | bigint | NOTNULL | -
+chain_sync_state.updated_at | timestamp with time zone | NOTNULL | CURRENT_TIMESTAMP
+coin_snapshots.coin_id | text | NOTNULL | -
+coin_snapshots.coin_value | double precision | NOTNULL | -
+coin_snapshots.time | timestamp with time zone | NOTNULL | -
+contract_events.block_number | bigint | NOTNULL | -
+contract_events.event_name | text | NOTNULL | -
+contract_events.id | uuid | NOTNULL | gen_random_uuid()
+contract_events.log_index | integer | NOTNULL | -
+contract_events.observed_at | timestamp with time zone | NOTNULL | CURRENT_TIMESTAMP
+contract_events.payload | jsonb | NOTNULL | -
+contract_events.tx_hash | text | NOTNULL | -
+league_leaderboards.created_at | timestamp with time zone | NOTNULL | CURRENT_TIMESTAMP
+league_leaderboards.id | uuid | NOTNULL | gen_random_uuid()
+league_leaderboards.league_id | uuid | NOTNULL | -
+league_leaderboards.lp_earned | numeric(20,4) | NOTNULL | 0
+league_leaderboards.rank | integer | NOTNULL | -
+league_leaderboards.total_points | real | NOTNULL | -
+league_leaderboards.user_id | text | NOTNULL | -
+league_leaderboards.wallet_address | text | NOTNULL | -
+league_participants.captain | text | NOTNULL | -
+league_participants.joined_at | timestamp with time zone | NOTNULL | CURRENT_TIMESTAMP
+league_participants.league_id | uuid | NOTNULL | -
+league_participants.players | text[] | NOTNULL | -
+league_participants.reserves | text[] | null | -
+league_participants.scoring_version | smallint | NOTNULL | 1
+league_participants.swap_events | jsonb | NOTNULL | '[]'::jsonb
+league_participants.user_id | text | NOTNULL | -
+league_participants.wallet_address | text | null | -
+league_rewards.amount_bps | integer | NOTNULL | -
+league_rewards.amount_usdt | numeric(78,0) | NOTNULL | -
+league_rewards.block_number | bigint | null | -
+league_rewards.claimed | boolean | NOTNULL | false
+league_rewards.claimed_at | timestamp with time zone | null | -
+league_rewards.claimed_tx_hash | text | null | -
+league_rewards.created_at | timestamp with time zone | NOTNULL | CURRENT_TIMESTAMP
+league_rewards.id | uuid | NOTNULL | gen_random_uuid()
+league_rewards.league_id | uuid | NOTNULL | -
+league_rewards.user_id | text | NOTNULL | -
+league_rewards.wallet_address | text | NOTNULL | -
+leagues.contract_league_id | bigint | null | -
+leagues.creator_user_id | text | null | -
+leagues.end_time | timestamp with time zone | NOTNULL | -
+leagues.enrollment_end | timestamp with time zone | NOTNULL | -
+leagues.enrollment_start | timestamp with time zone | NOTNULL | -
+leagues.entry_code | text | null | -
+leagues.entry_fee | integer | NOTNULL | -
+leagues.id | uuid | NOTNULL | gen_random_uuid()
+leagues.league_type | text | NOTNULL | 'custom'::text
+leagues.name | text | NOTNULL | -
+leagues.prize_pool | text | NOTNULL | '0'::text
+leagues.start_time | timestamp with time zone | NOTNULL | -
+leagues.super_subs | boolean | NOTNULL | false
+leagues.supported_coins | text[] | NOTNULL | -
+leagues.wave_id | uuid | null | -
+match_participants.captain | text | NOTNULL | -
+match_participants.league_id | uuid | NOTNULL | -
+match_participants.match_id | uuid | NOTNULL | -
+match_participants.players | text[] | NOTNULL | -
+match_participants.points | real | null | -
+match_participants.round_number | integer | NOTNULL | -
+match_participants.score | double precision | null | -
+match_participants.user_id | text | NOTNULL | -
+matches.id | uuid | NOTNULL | gen_random_uuid()
+matches.is_automatic_win | boolean | null | -
+matches.league_id | uuid | NOTNULL | -
+matches.match_time | timestamp with time zone | NOTNULL | CURRENT_TIMESTAMP
+matches.round_number | integer | NOTNULL | -
+notifications.created_at | timestamp with time zone | NOTNULL | CURRENT_TIMESTAMP
+notifications.id | uuid | NOTNULL | gen_random_uuid()
+notifications.payload | jsonb | NOTNULL | '{}'::jsonb
+notifications.read_at | timestamp with time zone | null | -
+notifications.type | text | NOTNULL | -
+notifications.user_id | text | NOTNULL | -
+pending_league_participants.captain | text | NOTNULL | -
+pending_league_participants.created_at | timestamp with time zone | NOTNULL | CURRENT_TIMESTAMP
+pending_league_participants.league_id | uuid | NOTNULL | -
+pending_league_participants.players | text[] | NOTNULL | -
+pending_league_participants.reserves | text[] | null | -
+pending_league_participants.user_id | text | NOTNULL | -
+pending_league_participants.wallet_address | text | NOTNULL | -
+pending_leagues.created_at | timestamp with time zone | NOTNULL | CURRENT_TIMESTAMP
+pending_leagues.creator_user_id | text | null | -
+pending_leagues.end_time | timestamp with time zone | NOTNULL | -
+pending_leagues.enrollment_end | timestamp with time zone | NOTNULL | -
+pending_leagues.enrollment_start | timestamp with time zone | NOTNULL | -
+pending_leagues.entry_code | text | null | -
+pending_leagues.entry_fee | integer | NOTNULL | -
+pending_leagues.id | uuid | NOTNULL | gen_random_uuid()
+pending_leagues.league_type | text | NOTNULL | 'custom'::text
+pending_leagues.name | text | NOTNULL | -
+pending_leagues.start_time | timestamp with time zone | NOTNULL | -
+pending_leagues.super_subs | boolean | NOTNULL | false
+pending_leagues.supported_coins | text[] | NOTNULL | -
+pending_leagues.wave_id | uuid | null | -
+pending_pro_purchases.amount | numeric(78,0) | NOTNULL | -
+pending_pro_purchases.created_at | timestamp with time zone | NOTNULL | CURRENT_TIMESTAMP
+pending_pro_purchases.id | uuid | NOTNULL | gen_random_uuid()
+pending_pro_purchases.user_id | text | NOTNULL | -
+pending_pro_purchases.wallet_address | text | NOTNULL | -
+pro_purchases.amount | numeric(78,0) | NOTNULL | -
+pro_purchases.block_number | bigint | NOTNULL | -
+pro_purchases.id | uuid | NOTNULL | gen_random_uuid()
+pro_purchases.purchased_at | timestamp with time zone | NOTNULL | CURRENT_TIMESTAMP
+pro_purchases.tx_hash | text | NOTNULL | -
+pro_purchases.user_id | text | NOTNULL | -
+pro_purchases.wallet_address | text | NOTNULL | -
+referral_credits.amount_usdt | bigint | NOTNULL | -
+referral_credits.created_at | timestamp with time zone | NOTNULL | CURRENT_TIMESTAMP
+referral_credits.id | uuid | NOTNULL | gen_random_uuid()
+referral_credits.league_id | uuid | NOTNULL | -
+referral_credits.referee_user_id | text | NOTNULL | -
+referral_credits.referrer_user_id | text | NOTNULL | -
+referral_credits.split_bps | integer | NOTNULL | -
+users.claimed_at | timestamp with time zone | null | -
+users.claimed_badge | badge_tier | null | -
+users.created_at | timestamp with time zone | NOTNULL | CURRENT_TIMESTAMP
+users.is_influencer_referrer | boolean | NOTNULL | false
+users.last_claim_at | timestamp with time zone | null | -
+users.last_claim_tx_hash | text | null | -
+users.last_notified_streak | integer | NOTNULL | 0
+users.leagues_lost | integer | NOTNULL | 0
+users.leagues_won | integer | NOTNULL | 0
+users.pfp_index | integer | NOTNULL | 0
+users.privy_user_id | text | NOTNULL | -
+users.pro_via_dev | boolean | NOTNULL | false
+users.referral_code | text | null | -
+users.referral_earnings_claimed | bigint | NOTNULL | 0
+users.referral_earnings_pending | bigint | NOTNULL | 0
+users.referrer_user_id | text | null | -
+users.status | text | null | -
+users.updated_at | timestamp with time zone | NOTNULL | CURRENT_TIMESTAMP
+users.username | text | NOTNULL | -
+users.xp | numeric(20,4) | NOTNULL | 0
+vouchers.consumed_at | timestamp with time zone | null | -
+vouchers.deadline | timestamp with time zone | NOTNULL | -
+vouchers.digest | text | NOTNULL | -
+vouchers.expected_value | numeric(78,0) | NOTNULL | -
+vouchers.id | uuid | NOTNULL | gen_random_uuid()
+vouchers.issued_at | timestamp with time zone | NOTNULL | CURRENT_TIMESTAMP
+vouchers.league_id | uuid | null | -
+vouchers.nonce | bigint | NOTNULL | -
+vouchers.privy_user_id | text | null | -
+vouchers.selector | text | NOTNULL | -
+vouchers.signature | text | NOTNULL | -
+vouchers.wallet_address | text | null | -

@@ -1,0 +1,647 @@
+# The local stack. Every service is a container; Docker is the only thing you
+# install. Replaces the host-process dev/up.sh — which is now a five-line
+# wrapper around `docker compose up` so every existing caller
+# (.github/workflows/e2e.yml, dev/e2e.sh, .claude/launch.json) keeps working.
+#
+#   docker compose -f dev/compose.yaml up          boot the stack
+#   docker compose -f dev/compose.yaml down        stop it, keep the database
+#   docker compose -f dev/compose.yaml down -v     stop it and drop the database
+#   docker compose -f dev/compose.yaml run --rm tools pnpm check
+#
+# ONE IMAGE, MANY COMMANDS. Everything except postgres runs leaguefun-dev (see
+# dev/Dockerfile). Eight service-specific images would be eight copies of a ~4GB
+# toolchain; this way the layers are shared and the versions are pinned once.
+#
+# ORDERING IS DECLARED, NOT POLLED. up.sh sequenced its nine steps with
+# `for i in $(seq 1 30); curl … ; sleep 1` loops. Compose's healthcheck +
+# depends_on conditions express the same thing and actually block, so a service
+# cannot start against a half-built dependency.
+# ONE PROJECT PER WORKTREE (issue #184). The project name, the db
+# container's pinned name and every volume the stack WRITES are derived from
+# LF_STACK_PROJECT — `leaguefun` in the main clone, `leaguefun-<worktree dir>`
+# in a git worktree — which dev/lib/container.sh derives and writes to dev/.env
+# (read by compose on its own). Two worktrees therefore run two stacks that
+# share only the content-addressed caches, and two signoffs can run at once.
+#
+# NO PUBLISHED PORTS IN THIS FILE. They live in dev/compose.ports.yaml, which
+# dev/up.sh adds for a human (LF_STACK_PUBLISH=1, the default) and the e2e
+# scripts leave out: the tools container reaches the stack over its compose
+# network (dev/lib/container.sh, lf_join_stack_network + lf_forward_stack_ports),
+# and a published port is the one thing two stacks on one machine cannot both
+# have.
+name: ${LF_STACK_PROJECT:-leaguefun}
+
+# Long-lived services run through dev/entrypoints/run-logged.sh, which mirrors
+# their output into dev/.state/<name>.log as the host-process stack did — the
+# location dev/e2e-soak.sh copies from and everything in this repo names.
+# `docker compose logs` is unaffected: tee writes to stdout too.
+x-dev-image: &dev-image
+  # A hash of the image inputs, from lf_image_tag_for in dev/lib/container.sh.
+  # `local` only when no host entry point has written dev/.env.
+  image: leaguefun-dev:${LF_STACK_IMAGE_TAG:-local}
+  build:
+    context: ..
+    dockerfile: dev/Dockerfile
+
+# The repo is bind-mounted so you keep editing on the host. node_modules and
+# every build cache are named volumes instead — pnpm's symlink layout and the
+# native binaries (esbuild, rollup, lightningcss) are platform-specific, so a
+# Windows- or macOS-installed tree simply cannot execute in a Linux container.
+# dev/.state and packages/contracts/deployments deliberately stay INSIDE the
+# bind mount: apps/api/tests/src/env.ts reads the JWT signing key, the admin
+# bearer and the deployed addresses straight off the host filesystem.
+x-workspace: &workspace
+  # LF_REPO_ROOT, not a bare `..`: compose resolves a relative bind source on the
+  # CLIENT but hands it to the daemon as a HOST path. Running compose from inside
+  # the tools container (dev/e2e.sh and dev/ci-local.sh both boot the stack) would
+  # resolve it to /workspace, which does not exist on the host, and every service
+  # would come up with an empty repo. Export LF_REPO_ROOT to the host path in that
+  # case; unset — the normal host run — it falls back to the correct relative path.
+  - ${LF_REPO_ROOT:-..}:/workspace
+  - go-mod:/go/pkg/mod
+  - go-build:/root/.cache/go-build
+  - deno-dir:/deno-dir
+  - pnpm-home:/pnpm-home
+  # The pnpm store, shared by every worktree. dev/Dockerfile sets
+  # PNPM_CONFIG_STORE_DIR to this path. Without it, pnpm 12 puts the store in
+  # node_modules, a volume per worktree. A volume of its own keeps the store's
+  # 10k files out of the bind mount.
+  - pnpm-project-store:/workspace/.pnpm-store
+  - forge-out:/workspace/packages/contracts/out
+  - forge-cache:/workspace/packages/contracts/cache
+  - cargo-registry:/root/.cargo/registry
+  - cargo-git:/root/.cargo/git
+  - solana-stack-target:/workspace/packages/solana/target
+  - nm-root:/workspace/node_modules
+  - nm-web:/workspace/apps/web/node_modules
+  - nm-admin:/workspace/apps/admin/node_modules
+  - nm-docs:/workspace/apps/docs/node_modules
+  - nm-api:/workspace/apps/api/node_modules
+  - nm-core:/workspace/packages/core/node_modules
+  - nm-ui:/workspace/packages/ui/node_modules
+  - nm-tokens:/workspace/packages/tokens/node_modules
+  - nm-contracts:/workspace/packages/contracts/node_modules
+  - nm-solana:/workspace/packages/solana/node_modules
+
+# APP_ENV=development: the fail-closed guard (issue #235, pkg/config/appenv.go)
+# resolves an UNSET APP_ENV to production-strict, which refuses to boot with
+# dev_api / test_verification_key set — both of which this stack needs.
+x-backend-env: &backend-env
+  APP_ENV: development
+  # The stack this container belongs to, so a one-shot that names a sibling
+  # container (adminseed → the db, through dev/admin-totp-reset.sh) names the
+  # right one. See the header: one project per worktree.
+  LF_STACK_PROJECT: ${LF_STACK_PROJECT:-}
+  APP_CONFIG_PATH: /workspace/dev/.state/config.yaml
+  SECRETS_CONFIG_PATH: /workspace/dev/.state/secrets.yaml
+  POSTGRES_HOST: db
+  POSTGRES_USER: root
+  POSTGRES_DB: root
+  GATEWAY_CONFIRMATION_BLOCKS: "0"
+  DENO_DIR: /deno-dir
+
+services:
+  # ---------- 1. the chain ----------
+  chain:
+    <<: *dev-image
+    # The Base Merkle ingester reads up to the `finalized` block, which anvil
+    # puts 2 × slots-in-an-epoch behind the head. Interval blocks keep that tag
+    # moving when no transaction arrives; mixed mining still mines each
+    # transaction at once.
+    command: ["bash", "/workspace/dev/entrypoints/run-logged.sh", "anvil", "anvil", "--host", "0.0.0.0", "--port", "8545", "--silent", "--slots-in-an-epoch", "1", "--block-time", "1", "--mixed-mining"]
+    # anvil needs nothing from the repo, but run-logged.sh lives in it and writes
+    # dev/.state/anvil.log — so this service mounts the workspace like the rest.
+    working_dir: /workspace
+    volumes: *workspace
+    healthcheck:
+      test: ["CMD", "cast", "block-number", "--rpc-url", "http://127.0.0.1:8545"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+      start_period: 2s
+
+  # Solana has its own ledger and no dependency on Base availability.
+  # The compiler-test lane uses RPC 18999 and a separate target volume.
+  solana:
+    <<: *dev-image
+    command: ["bash", "/workspace/dev/entrypoints/run-logged.sh", "solana-validator", "sh", "/workspace/packages/solana/scripts/local-validator.sh"]
+    working_dir: /workspace
+    # Agave asserts io_uring at startup (fs/src/dirs.rs), and Docker's default
+    # seccomp profile blocks it. dev/stack-isolation-test.sh keeps this list.
+    security_opt: ["seccomp=unconfined"]
+    volumes: *workspace
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -H 'Content-Type: application/json' --data '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"getHealth\"}' http://127.0.0.1:8899 | jq -e '.result == \"ok\"' >/dev/null"]
+      interval: 2s
+      timeout: 5s
+      retries: 90
+      start_period: 10s
+
+  # Native deployment is independent from the Base deployment and application
+  # readiness. Its initializer validates live code, authorities and inventory
+  # before writes, and refuses an implicit upgrade or reset on a later boot.
+  solana-deploy:
+    <<: *dev-image
+    command: ["bash", "/workspace/dev/entrypoints/run-logged.sh", "solana-deploy", "bash", "/workspace/dev/entrypoints/solana-deploy.sh"]
+    working_dir: /workspace
+    restart: "no"
+    environment:
+      LF_SOLANA_RPC_URL: http://solana:8899
+    volumes: *workspace
+    depends_on:
+      solana: { condition: service_healthy }
+      deps: { condition: service_completed_successfully }
+
+  # ---------- 2. contracts ----------
+  deploy:
+    <<: *dev-image
+    command: ["bash", "/workspace/dev/entrypoints/deploy.sh"]
+    working_dir: /workspace
+    restart: "no"
+    volumes: *workspace
+    depends_on:
+      chain: { condition: service_healthy }
+
+  # ---------- 0. abigen bindings ----------
+  # Independent of the chain, so it runs in parallel with the deploy.
+  bindings:
+    <<: *dev-image
+    command: ["bash", "/workspace/dev/entrypoints/bindings.sh"]
+    working_dir: /workspace
+    restart: "no"
+    volumes: *workspace
+
+  # ---------- node dependencies ----------
+  deps:
+    <<: *dev-image
+    # dev/entrypoints/deps.sh: `pnpm install --frozen-lockfile`, skipped on a
+    # gate boot (LF_STACK_DEPS=0) whose tools container already installed the
+    # same volumes — see the script for why that matters.
+    command: ["bash", "/workspace/dev/entrypoints/deps.sh"]
+    working_dir: /workspace
+    restart: "no"
+    environment:
+      LF_STACK_DEPS: ${LF_STACK_DEPS:-1}
+    volumes: *workspace
+
+  # ---------- 3. postgres ----------
+  db:
+    image: postgres:18.7
+    # PINNED, and load-bearing: apps/api/tests/src/db.ts shells out to
+    # `docker exec leaguefun-dev-db psql` by literal name. Compose would
+    # otherwise call this leaguefun-db-1 and every direct SQL peek in the e2e
+    # suite would fail.
+    # Per project: `leaguefun-dev-db` in the main clone, so
+    # every script and doc that names it still works there; apps/api/tests
+    # take the name from LF_E2E_DB_CONTAINER, which dev/lib/e2e-stack.sh sets.
+    container_name: ${LF_STACK_PROJECT:-leaguefun}-dev-db
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_USER: root
+      POSTGRES_DB: root
+    volumes:
+      # The 18 image keeps PGDATA in a versioned directory under this path.
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      # A REAL QUERY, NOT pg_isready. The postgres image runs initdb, starts a
+      # TEMPORARY server on the unix socket, and only THEN creates POSTGRES_DB.
+      # pg_isready answers "is the server responding", not "can I use this
+      # database" — its own docs say it can report success even when the
+      # connection would fail because the database does not exist. So it goes
+      # healthy during that window, dependents start, and the first statement dies
+      # with `FATAL: database "root" does not exist`. Upstream hit exactly this on
+      # a fresh boot (a4d6da4); the window was 0.82s wide, which is why it bites
+      # by machine speed rather than always. `SELECT 1` cannot pass until the
+      # database exists, so it waits the init phase out instead of racing it.
+      test: ["CMD-SHELL", "psql -U root -d root -tAc 'SELECT 1' >/dev/null 2>&1"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+      start_period: 2s
+
+  # ---------- 5. config, secrets, dev-login ----------
+  configgen:
+    <<: *dev-image
+    command: ["bash", "/workspace/dev/entrypoints/configgen.sh"]
+    working_dir: /workspace
+    restart: "no"
+    environment:
+      LF_PRIVY_APP_ID: ${LF_PRIVY_APP_ID:-}
+      LF_PRIVY_VERIFICATION_KEY: ${LF_PRIVY_VERIFICATION_KEY:-}
+      LF_COINGECKO_KEY: ${LF_COINGECKO_KEY:-}
+    volumes: *workspace
+    depends_on:
+      deploy: { condition: service_completed_successfully }
+      # config.yaml names the Solana deployment the validator actually holds.
+      solana-deploy: { condition: service_completed_successfully }
+
+  # ---------- 4. schema ----------
+  migrate:
+    <<: *dev-image
+    command: ["bash", "/workspace/dev/entrypoints/migrate.sh"]
+    working_dir: /workspace
+    restart: "no"
+    environment: *backend-env
+    volumes: *workspace
+    depends_on:
+      db: { condition: service_healthy }
+      configgen: { condition: service_completed_successfully }
+      bindings: { condition: service_completed_successfully }
+
+  # ---------- 5. the local stack's own scheduled leagues ----------
+  # A scheduled league is a `scheduled_jobs` row, so the two leagues this stack
+  # boots with are seeded here rather than named in config.yaml. It also pauses
+  # the production schedules cmd/migrate seeds, whose 108-hour cadence mints
+  # nothing on a laptop. Dev-only, by construction: it writes to this database.
+  scheduleseed:
+    <<: *dev-image
+    command: ["bash", "/workspace/dev/entrypoints/scheduleseed.sh"]
+    working_dir: /workspace
+    restart: "no"
+    environment: *backend-env
+    volumes: *workspace
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  # ---------- 6. local Discord + api + scheduler ----------
+  fake-discord:
+    <<: *dev-image
+    command: ["bash", "/workspace/dev/entrypoints/run-logged.sh", "fake-discord", "go", "run", "./cmd/fakediscord"]
+    working_dir: /workspace/apps/api
+    volumes: *workspace
+    depends_on:
+      deps: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "-o", "/dev/null", "http://127.0.0.1:8090/healthz"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+      start_period: 60s
+
+  api:
+    <<: *dev-image
+    command: ["bash", "/workspace/dev/entrypoints/run-logged.sh", "api", "go", "run", "./api"]
+    working_dir: /workspace/apps/api
+    environment:
+      <<: *backend-env
+      PORT: "8080"
+    volumes: *workspace
+    depends_on:
+      scheduleseed: { condition: service_completed_successfully }
+      chain: { condition: service_healthy }
+      fake-discord: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "-o", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+      # `go run ./api` COMPILES, from a bind mount. On Docker Desktop that mount is
+      # virtio/osxfs and a cold build routinely runs into minutes even with the build
+      # cache on a volume, so a budget sized for native Linux fails the boot on the two
+      # hosts most developers use.
+      start_period: 180s
+
+  scheduler:
+    <<: *dev-image
+    command: ["bash", "/workspace/dev/entrypoints/run-logged.sh", "scheduler", "go", "run", "./scheduler"]
+    working_dir: /workspace/apps/api
+    environment:
+      <<: *backend-env
+      PORT: "8081"
+    healthcheck:
+      # The scheduler's own dev API answers /healthz. Without this the service has no
+      # readiness at all, and adminseed's wait for the seeded leagues was a 60s wall
+      # clock racing a cold `go run` — which loses on Docker Desktop.
+      test: ["CMD", "curl", "-sf", "-o", "/dev/null", "http://127.0.0.1:8081/healthz"]
+      interval: 2s
+      timeout: 3s
+      retries: 90
+      start_period: 180s
+    volumes: *workspace
+    depends_on:
+      scheduleseed: { condition: service_completed_successfully }
+      chain: { condition: service_healthy }
+      fake-discord: { condition: service_healthy }
+
+  reporter:
+    <<: *dev-image
+    command: ["bash", "/workspace/dev/entrypoints/run-logged.sh", "reporter", "go", "run", "./reporter"]
+    working_dir: /workspace/apps/api
+    restart: unless-stopped
+    environment:
+      <<: *backend-env
+      REPORTER_SECRETS_PATH: /workspace/dev/.state/secrets.yaml
+    volumes: *workspace
+    depends_on:
+      scheduleseed: { condition: service_completed_successfully }
+      chain: { condition: service_healthy }
+
+  # ---------- 7. web + admin + docs ----------
+  # --host 0.0.0.0, not 127.0.0.1: inside a container the loopback interface is
+  # not reachable from the published port, so the old bind would leave both
+  # dev servers invisible from the browser.
+  web:
+    <<: *dev-image
+    command: ["bash", "/workspace/dev/entrypoints/run-logged.sh", "web", "pnpm", "--filter", "@leaguefun/web", "exec", "vite", "--host", "0.0.0.0", "--port", "5173", "--strictPort"]
+    working_dir: /workspace
+    environment:
+      # Bind mounts do not deliver inotify events on Docker Desktop, so vite's
+      # watcher sees nothing and HMR silently stops working. Polling is the
+      # documented answer; it is opt-in so a native Linux run does not pay for it.
+      LF_DEV_POLL: "1"
+      # The dev server itself — not the browser — now fetches a league's data
+      # from the API when it serves a page, to render that page's Open Graph
+      # tags. It runs in this container, so inside it 127.0.0.1:8080 is the
+      # container itself, not the api service; the target has to be the api
+      # SERVICE, exactly like the admin service's own VITE_DEV_API_TARGET below.
+      VITE_DEV_API_TARGET: http://api:8080
+    volumes: *workspace
+    depends_on:
+      deps: { condition: service_completed_successfully }
+      configgen: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "-o", "/dev/null", "http://127.0.0.1:5173"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+      start_period: 10s
+
+  admin:
+    <<: *dev-image
+    command: ["bash", "/workspace/dev/entrypoints/run-logged.sh", "admin", "pnpm", "--filter", "@leaguefun/admin", "exec", "vite", "--host", "0.0.0.0", "--port", "5174", "--strictPort"]
+    working_dir: /workspace
+    environment:
+      LF_DEV_POLL: "1"
+      # Vite plays reverse proxy for /api/* in dev. It runs in this container,
+      # so the target is the api SERVICE, not the browser's 127.0.0.1.
+      VITE_DEV_API_TARGET: http://api:8080
+    volumes: *workspace
+    depends_on:
+      deps: { condition: service_completed_successfully }
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "-o", "/dev/null", "http://127.0.0.1:5174"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+      start_period: 10s
+
+  # The documentation site. No API, no database, no chain — it is Markdown in
+  # apps/docs rendered by VitePress, so it depends on `deps` alone and boots
+  # in parallel with everything else rather than behind the stack.
+  #
+  # It is in `up` rather than left to `pnpm --filter @leaguefun/docs dev`
+  # because docs.league.fun is a real deployable now (docs/DEPLOY.md §8), and
+  # a deployable nobody can see locally is one that rots: the whole reason the
+  # 6.4MB learn-more.pdf lasted as long as it did is that nothing put it in
+  # front of anyone.
+  docs:
+    <<: *dev-image
+    # Behind a profile so the e2e boot can leave it out: neither suite opens it,
+    # and dev/lib/e2e-stack.sh exports an EMPTY profile list before dev/up.sh.
+    # dev/up.sh itself defaults COMPOSE_PROFILES to `docs`, so a human's
+    # `./dev/up.sh` still boots it and nothing about the developer stack moved.
+    profiles: ["docs"]
+    command: ["bash", "/workspace/dev/entrypoints/run-logged.sh", "docs", "pnpm", "--filter", "@leaguefun/docs", "exec", "vitepress", "dev", ".", "--host", "0.0.0.0", "--port", "5175", "--strictPort"]
+    working_dir: /workspace
+    environment:
+      # Same reason as web and admin: bind mounts deliver no inotify events on
+      # Docker Desktop, so vitepress' watcher never fires and edits to a .md
+      # file do nothing until a restart. VitePress runs on Vite, so the
+      # polling switch is the same one — see apps/docs/.vitepress/config.ts.
+      LF_DEV_POLL: "1"
+    volumes: *workspace
+    depends_on:
+      deps: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "-o", "/dev/null", "http://127.0.0.1:5175"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+      start_period: 10s
+
+  # ---------- 9. the default local admin ----------
+  adminseed:
+    <<: *dev-image
+    command: ["bash", "/workspace/dev/entrypoints/adminseed.sh"]
+    working_dir: /workspace
+    restart: "no"
+    # Shares the api container's network namespace so the enrollment flow can
+    # talk to 127.0.0.1:8080, exactly as dev/up.sh did. This is not cosmetic:
+    # lf_admin_session is set `Secure`, and curl only accepts a Secure cookie
+    # over plain HTTP when the host is localhost. Reached as `api:8080` the
+    # cookie jar stays EMPTY, every later call 401s, and the seed gives up with
+    # "no TOTP secret returned" while still exiting 0 — a silent failure that
+    # leaves you unable to log into the admin panel. DNS for `db` still works:
+    # the namespace is api's, which is on the compose network.
+    network_mode: "service:api"
+    environment:
+      <<: *backend-env
+      API_URL: http://127.0.0.1:8080
+      # Handed through so the last boot step can give the generated files back to
+      # the host user — see dev/up.sh. Unset (a bare `docker compose up`) means
+      # the chown is skipped, which is the correct no-op.
+      LF_HOST_UID: ${LF_HOST_UID:-}
+      LF_HOST_GID: ${LF_HOST_GID:-}
+      # 1 (the default) seats five synthetic players in the two seeded leagues,
+      # so the stack boots with one ACTIVE league of three and one still open
+      # with a free seat — dev/entrypoints/playseed.sh. dev/e2e.sh and
+      # dev/e2e-web.sh export 0: the untouched empty pair is their fixture.
+      LF_DEV_SEED_PLAY: ${LF_DEV_SEED_PLAY:-1}
+    volumes:
+      - ${LF_REPO_ROOT:-..}:/workspace
+      - go-mod:/go/pkg/mod
+      - go-build:/root/.cache/go-build
+      - deno-dir:/deno-dir
+      - pnpm-home:/pnpm-home
+      # The pnpm store, shared by every worktree. dev/Dockerfile sets
+      # PNPM_CONFIG_STORE_DIR to this path. Without it, pnpm 12 puts the store in
+      # node_modules, a volume per worktree. A volume of its own keeps the store's
+      # 10k files out of the bind mount.
+      - pnpm-project-store:/workspace/.pnpm-store
+      - forge-out:/workspace/packages/contracts/out
+      - forge-cache:/workspace/packages/contracts/cache
+      - cargo-registry:/root/.cargo/registry
+      - cargo-git:/root/.cargo/git
+      - solana-stack-target:/workspace/packages/solana/target
+      - nm-root:/workspace/node_modules
+      - nm-web:/workspace/apps/web/node_modules
+      - nm-admin:/workspace/apps/admin/node_modules
+      - nm-docs:/workspace/apps/docs/node_modules
+      - nm-api:/workspace/apps/api/node_modules
+      - nm-core:/workspace/packages/core/node_modules
+      - nm-ui:/workspace/packages/ui/node_modules
+      - nm-tokens:/workspace/packages/tokens/node_modules
+      - nm-contracts:/workspace/packages/contracts/node_modules
+      - nm-solana:/workspace/packages/solana/node_modules
+      # dev/admin-totp-reset.sh — upstream's ONE implementation of the TOTP
+      # re-enrolment, which this service delegates to — clears the stale
+      # enrolment with `docker exec leaguefun-dev-db psql`, so it needs the
+      # socket.
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      api: { condition: service_healthy }
+      # The seeded-leagues wait below is the scheduler's work, so start when the
+      # scheduler is ANSWERING rather than racing its cold compile with a wall clock.
+      scheduler: { condition: service_healthy }
+      web: { condition: service_healthy }
+      admin: { condition: service_healthy }
+
+  # ---------- the toolchain, on demand ----------
+  # Behind a profile so `up` never starts it. This is where pnpm check, the e2e
+  # suite, ci-local.sh and the signoff run:
+  #
+  #   docker compose -f dev/compose.yaml run --rm tools pnpm check
+  #   docker compose -p leaguefun-e2e -f dev/compose.yaml run --rm tools dev/signoff.sh
+  #   (dev/signoff.sh on the host runs this after its load guard)
+  #
+  # It mounts the docker socket because two things genuinely need it: the e2e
+  # suite's `docker exec leaguefun-dev-db psql`, and ci-local.sh's schema-drift
+  # job, which spins a throwaway postgres of its own.
+  tools:
+    <<: *dev-image
+    profiles: ["tools"]
+    working_dir: /workspace
+    # The Solana check starts solana-test-validator; see the solana service.
+    # The docker socket mounted below already grants more than seccomp withholds.
+    security_opt: ["seccomp=unconfined"]
+    # Chromium maps its renderer shared memory here, and Docker's default is 64MB —
+    # far under what a page needs. dev/e2e-web.sh runs the browser suite in THIS
+    # service, so the ceiling is this service's. Playwright's own image ships 2gb.
+    # (Measured: the suite passes at 64MB today with ten short specs. That is a
+    # margin, not a guarantee — `Target closed` / `Page crashed` is the documented
+    # symptom when it runs out, and it appears under load rather than deterministically.)
+    shm_size: "2gb"
+    # Reap the zombies a browser leaves behind; a long soak otherwise fills the pid
+    # table with defunct renderer processes.
+    init: true
+    environment:
+      <<: *backend-env
+      GH_TOKEN: ${GH_TOKEN:-}
+      LF_E2E_LOCK_DIR: /lockdir
+      # Passed through so a script running IN here can boot the stack with a bind
+      # source the daemon can actually resolve. See the x-workspace note.
+      LF_REPO_ROOT: ${LF_REPO_ROOT:-}
+      # A WORKTREE'S .git IS A FILE naming an absolute HOST path under the main
+      # repo's .git/worktrees/. No container can resolve that — on Windows it is
+      # not even a Linux path — so the common dir is mounted at the FIXED path
+      # below and git is pointed at it, rather than at a path coincidence.
+      # commondir inside it is `../..`, which lands on /gitcommon.
+      #
+      # NOT as GIT_DIR. That variable is process-wide, and gh runs
+      # `git -C <its own extension clone>` from /workspace — a global GIT_DIR
+      # made those reads land on this repo. The image's git wrapper applies this
+      # value per invocation instead; see dev/Dockerfile.
+      #
+      # Empty is the plain-clone answer, where .git is a directory already
+      # inside the bind mount and the wrapper stays out of the way entirely.
+      #
+      # dev/lib/container.sh sets these on the host and writes them to dev/.env,
+      # which compose reads on its own — so a bare
+      # `docker compose run --rm tools ...` works from a worktree ONCE a host
+      # entry point (dev/up.sh, the pre-push hook) has run there at least once.
+      # Before that, a worktree has no dev/.env and the default below is its
+      # .git FILE, which cannot mount as a directory.
+      LF_GIT_COMMON_DIR: ${LF_GIT_COMMON_DIR:-}
+      LF_CONTAINER_GIT_DIR: ${LF_CONTAINER_GIT_DIR:-}
+      # The project whose volumes this container was just given, so the
+      # scripts in here boot, lock and name the SAME stack. See the header.
+      LF_STACK_PROJECT: ${LF_STACK_PROJECT:-}
+    volumes:
+      - ${LF_REPO_ROOT:-..}:/workspace
+      - ${LF_GIT_COMMON_DIR:-../.git}:/gitcommon
+      - go-mod:/go/pkg/mod
+      - go-build:/root/.cache/go-build
+      - deno-dir:/deno-dir
+      - pnpm-home:/pnpm-home
+      # The pnpm store, shared by every worktree. dev/Dockerfile sets
+      # PNPM_CONFIG_STORE_DIR to this path. Without it, pnpm 12 puts the store in
+      # node_modules, a volume per worktree. A volume of its own keeps the store's
+      # 10k files out of the bind mount.
+      - pnpm-project-store:/workspace/.pnpm-store
+      - forge-out:/workspace/packages/contracts/out
+      - forge-cache:/workspace/packages/contracts/cache
+      - cargo-registry:/root/.cargo/registry
+      - cargo-git:/root/.cargo/git
+      - solana-target:/workspace/packages/solana/target
+      - nm-root:/workspace/node_modules
+      - nm-web:/workspace/apps/web/node_modules
+      - nm-admin:/workspace/apps/admin/node_modules
+      - nm-docs:/workspace/apps/docs/node_modules
+      - nm-api:/workspace/apps/api/node_modules
+      - nm-core:/workspace/packages/core/node_modules
+      - nm-ui:/workspace/packages/ui/node_modules
+      - nm-tokens:/workspace/packages/tokens/node_modules
+      - nm-contracts:/workspace/packages/contracts/node_modules
+      - nm-solana:/workspace/packages/solana/node_modules
+      - gh-config:/root/.config/gh
+      # gh keeps its EXTENSIONS here, not in .config — dev/signoff.sh requires
+      # basecamp/gh-signoff, and without this volume the install evaporates with
+      # the container and the signoff refuses to start every time.
+      - gh-data:/root/.local/share/gh
+      - /var/run/docker.sock:/var/run/docker.sock
+      # The e2e lock. dev/e2e.sh hardcodes a path outside $TMPDIR on purpose:
+      # what it protects — ports, the docker database — is machine-wide, so the
+      # lock has to be machine-wide too. A container's own /tmp is the opposite
+      # of that, so a FIXED-NAME volume (shared by every project and checkout on
+      # this daemon) restores the property the hardcoding was buying.
+      - e2e-lock:/lockdir
+
+# PER PROJECT: what the stack writes. SHARED: what is content-addressed and
+# built for concurrent readers and writers. A per-project volume costs one
+# `pnpm install` and one cold forge compile the first time a worktree boots,
+# and `docker compose -f dev/compose.yaml down -v` from that worktree frees
+# them all again (it removes the shared caches too — they refill).
+volumes:
+  db-data:
+    name: ${LF_STACK_PROJECT:-leaguefun}-db-data
+  go-mod:
+    name: leaguefun-go-mod
+  go-build:
+    name: leaguefun-go-build
+  deno-dir:
+    name: leaguefun-deno-dir
+  pnpm-home:
+    name: leaguefun-pnpm-home
+  pnpm-project-store:
+    name: leaguefun-pnpm-project-store
+  forge-out:
+    name: ${LF_STACK_PROJECT:-leaguefun}-forge-out
+  forge-cache:
+    name: ${LF_STACK_PROJECT:-leaguefun}-forge-cache
+  cargo-registry:
+    name: leaguefun-cargo-registry
+  cargo-git:
+    name: leaguefun-cargo-git
+  solana-target:
+    name: ${LF_STACK_PROJECT:-leaguefun}-solana-target
+  solana-stack-target:
+    name: ${LF_STACK_PROJECT:-leaguefun}-solana-stack-target
+  gh-config:
+    name: leaguefun-gh-config
+  gh-data:
+    name: leaguefun-gh-data
+  nm-root:
+    name: ${LF_STACK_PROJECT:-leaguefun}-nm-root
+  nm-web:
+    name: ${LF_STACK_PROJECT:-leaguefun}-nm-web
+  nm-admin:
+    name: ${LF_STACK_PROJECT:-leaguefun}-nm-admin
+  nm-docs:
+    name: ${LF_STACK_PROJECT:-leaguefun}-nm-docs
+  nm-api:
+    name: ${LF_STACK_PROJECT:-leaguefun}-nm-api
+  nm-core:
+    name: ${LF_STACK_PROJECT:-leaguefun}-nm-core
+  nm-ui:
+    name: ${LF_STACK_PROJECT:-leaguefun}-nm-ui
+  nm-tokens:
+    name: ${LF_STACK_PROJECT:-leaguefun}-nm-tokens
+  nm-contracts:
+    name: ${LF_STACK_PROJECT:-leaguefun}-nm-contracts
+  nm-solana:
+    name: ${LF_STACK_PROJECT:-leaguefun}-nm-solana
+  e2e-lock:
+    # Fixed name, NOT project-prefixed: the lock must be one object per machine,
+    # which is the whole reason it exists.
+    name: leaguefun-e2e-lock

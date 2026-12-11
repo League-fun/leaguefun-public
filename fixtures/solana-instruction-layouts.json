@@ -1,0 +1,200 @@
+{
+  "buy_pro": {
+    "discriminator": "d5538ac17babea48",
+    "accounts": [
+      "config",
+      "payment_mint",
+      "source",
+      "fee_destination",
+      "buyer",
+      "token_program",
+      "event_authority",
+      "program"
+    ]
+  },
+  "cancel_league": {
+    "discriminator": "4066586615ce3aaa",
+    "accounts": [
+      "config",
+      "league",
+      "authority",
+      "event_authority",
+      "program"
+    ]
+  },
+  "claim_referral": {
+    "discriminator": "dbf712943ff770c6",
+    "accounts": [
+      "config",
+      "payment_mint",
+      "referral_balance",
+      "referral_vault",
+      "destination",
+      "referrer",
+      "token_program",
+      "event_authority",
+      "program"
+    ]
+  },
+  "claim_settlement": {
+    "discriminator": "55d049e58f6253d4",
+    "accounts": [
+      "config",
+      "payment_mint",
+      "league",
+      "league_vault",
+      "claim_page",
+      "account",
+      "destination",
+      "token_program",
+      "system_program",
+      "rent_vault",
+      "event_authority",
+      "program"
+    ]
+  },
+  "create_league": {
+    "discriminator": "81e546c94039b4a4",
+    "accounts": [
+      "config",
+      "payment_mint",
+      "league",
+      "treasury_vault",
+      "league_vault",
+      "creator",
+      "instructions",
+      "associated_token_program",
+      "token_program",
+      "system_program",
+      "rent_vault",
+      "event_authority",
+      "program"
+    ]
+  },
+  "fund_rent_vault": {
+    "discriminator": "f4fdbd0db35f1f03",
+    "accounts": [
+      "config",
+      "rent_vault",
+      "authority",
+      "system_program",
+      "event_authority",
+      "program"
+    ]
+  },
+  "fund_treasury": {
+    "discriminator": "479a2ddcce20aeef",
+    "accounts": [
+      "config",
+      "payment_mint",
+      "source",
+      "treasury_vault",
+      "funder",
+      "token_program",
+      "event_authority",
+      "program"
+    ]
+  },
+  "initialize_config": {
+    "discriminator": "d07f1501c2bec446",
+    "accounts": [
+      "config",
+      "treasury_vault",
+      "referral_vault",
+      "payment_mint",
+      "program",
+      "program_data",
+      "authority",
+      "associated_token_program",
+      "token_program",
+      "system_program"
+    ]
+  },
+  "join_league": {
+    "discriminator": "2004b31941220f7f",
+    "accounts": [
+      "config",
+      "payment_mint",
+      "league",
+      "league_vault",
+      "source",
+      "fee_destination",
+      "wallet",
+      "instructions",
+      "token_program",
+      "referral_vault",
+      "rent_vault",
+      "system_program",
+      "referral_balance",
+      "event_authority",
+      "program"
+    ]
+  },
+  "publish_settlement": {
+    "discriminator": "b65060d66c6b7cea",
+    "accounts": [
+      "config",
+      "payment_mint",
+      "league",
+      "league_vault",
+      "treasury_vault",
+      "authority",
+      "token_program",
+      "event_authority",
+      "program"
+    ]
+  },
+  "set_paused": {
+    "discriminator": "5b3c7dc0b0e1a6da",
+    "accounts": [
+      "config",
+      "authority",
+      "event_authority",
+      "program"
+    ]
+  },
+  "set_pro_price": {
+    "discriminator": "5f4d7d0670100878",
+    "accounts": [
+      "config",
+      "authority",
+      "event_authority",
+      "program"
+    ]
+  },
+  "set_roles": {
+    "discriminator": "775681a13717fa0c",
+    "accounts": [
+      "config",
+      "authority",
+      "event_authority",
+      "program"
+    ]
+  },
+  "sponsor_league": {
+    "discriminator": "9b2da037eeba8a05",
+    "accounts": [
+      "config",
+      "payment_mint",
+      "league",
+      "league_vault",
+      "source",
+      "sponsor",
+      "token_program",
+      "event_authority",
+      "program"
+    ]
+  },
+  "withdraw_rent_vault": {
+    "discriminator": "66828518c2dddb2d",
+    "accounts": [
+      "config",
+      "rent_vault",
+      "destination",
+      "authority",
+      "system_program",
+      "event_authority",
+      "program"
+    ]
+  }
+}

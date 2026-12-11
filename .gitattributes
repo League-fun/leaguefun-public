@@ -1,0 +1,44 @@
+# Every text file in this repo is LF, on every platform. Not a style preference
+# — two separate gates depend on it, and both fail closed on a Windows checkout
+# without this file.
+#
+# 1. THE CONTAINERS. The dev stack runs in Linux with the repo bind-mounted from
+#    the host. With core.autocrlf=true — the Git for Windows default — a shell
+#    script's shebang reads `#!/usr/bin/env bash\r`, and Linux reports "bad
+#    interpreter: no such file or directory". Not one script: all 33, dev/up.sh
+#    and every entrypoint included. The stack cannot boot at all.
+#
+# 2. `pnpm check`. Biome's formatter emits LF and compares byte for byte, so on
+#    a CRLF worktree EVERY formatted file fails the format check. Measured
+#    2026-08-20: packages/tokens alone reported 5 errors whose entire diff was
+#    a trailing ␍ per line. CI never saw it because CI runs on Linux.
+#
+# Both failures are invisible in the worst way. The image build died comparing
+# "1.26.6" against "1.26.6\r" and printed two identical-looking versions.
+#
+# `text=auto eol=lf`: git still decides what is text (files with NUL bytes are
+# left alone), but everything it calls text is stored AND checked out as LF
+# regardless of platform or the user's core.autocrlf.
+* text=auto eol=lf
+
+# Binary, named explicitly so a future `text=auto` heuristic change cannot
+# corrupt them by "normalizing" bytes that only look like text.
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.gif    binary
+*.ico    binary
+*.webp   binary
+*.avif   binary
+*.woff   binary
+*.woff2  binary
+*.ttf    binary
+*.otf    binary
+*.pdf    binary
+*.zip    binary
+*.gz     binary
+*.wasm   binary
+
+# Vendored third-party code: never touched by us, and its own tooling owns its
+# formatting. See docs/LICENSING.md — we do not edit anything under lib/.
+lib/**   -text

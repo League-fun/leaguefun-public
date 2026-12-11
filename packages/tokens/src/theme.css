@@ -1,0 +1,325 @@
+/*
+ * Tailwind v4 theme wiring for League.fun tokens.
+ * Import this (not tokens.css directly) from web apps:
+ *
+ *   @import "tailwindcss";
+ *   @import "@leaguefun/tokens/theme.css";
+ *
+ * `@theme inline` makes utilities resolve through the CSS variables in
+ * tokens.css, so utilities like `bg-surface` and `text-accent` exist and a
+ * runtime theme swap stays possible.
+ */
+@import "./tokens.css";
+
+@theme inline {
+  /* Surfaces */
+  --color-bg: var(--lf-bg);
+  --color-bg-deep: var(--lf-bg-deep);
+  --color-surface: var(--lf-surface);
+  --color-surface-raised: var(--lf-surface-raised);
+  --color-surface-bright: var(--lf-surface-bright);
+  --color-line: var(--lf-line);
+  --color-line-strong: var(--lf-line-strong);
+  --color-glass: var(--lf-glass);
+
+  /* Text */
+  --color-text: var(--lf-text);
+  --color-text-secondary: var(--lf-text-secondary);
+  --color-text-muted: var(--lf-text-muted);
+  --color-text-inverse: var(--lf-text-inverse);
+
+  /* Accent + brand */
+  --color-accent: var(--lf-accent);
+  --color-accent-bright: var(--lf-accent-bright);
+  --color-accent-soft: var(--lf-accent-soft);
+  --color-accent-glow: var(--lf-accent-glow);
+  --color-brand: var(--lf-brand);
+  --color-brand-deep: var(--lf-brand-deep);
+  --color-brand-soft: var(--lf-brand-soft);
+  --color-chain-base: var(--lf-chain-base);
+  --color-chain-solana-0: var(--lf-chain-solana-0);
+  --color-chain-solana-1: var(--lf-chain-solana-1);
+
+  /* CCG panels and tags (→ bg-violet, bg-violet-soft, bg-panel-violet,
+     bg-panel-glass) */
+  --color-violet: var(--lf-violet);
+  --color-violet-soft: var(--lf-violet-soft);
+  --color-panel-violet: var(--lf-panel-violet);
+  --color-panel-glass: var(--lf-panel-glass);
+  /* The page's ambient light (→ bg-ambient) */
+  --background-image-ambient: var(--lf-ambient);
+  /* A league pane: the sheen over the deep wash (→ bg-glass-liquid-league).
+     The ground under it is `bg-panel-glass`. */
+  --background-image-glass-liquid-league:
+    var(--lf-glass-liquid-sheen), var(--lf-glass-card-deep);
+  /* Semantic */
+  --color-success: var(--lf-success);
+  --color-warn: var(--lf-warn);
+  --color-danger: var(--lf-danger);
+  --color-danger-soft: var(--lf-danger-soft);
+  --color-accent-disabled: var(--lf-accent-disabled);
+  --color-button-disabled: var(--lf-button-disabled);
+
+  /* Rank tiers (solids → bg-rank-*, text-rank-*) */
+  --color-rank-rookie: var(--lf-rank-rookie);
+  --color-rank-expert: var(--lf-rank-expert);
+  --color-rank-master: var(--lf-rank-master);
+  --color-rank-pro: var(--lf-rank-pro);
+
+  /* Glass surfaces (→ bg-glass-card, bg-glass-card-deep, bg-glass-modal) */
+  --background-image-glass-card: var(--lf-glass-card);
+  --background-image-glass-card-deep: var(--lf-glass-card-deep);
+  --background-image-glass-modal: var(--lf-glass-modal);
+  --background-image-glass-card-selected: var(--lf-glass-card-selected);
+  /* Liquid glass: the sheen composed over each wash (→ bg-glass-liquid-card,
+     bg-glass-liquid-card-deep, bg-glass-liquid-modal, bg-glass-liquid-shell).
+     Composed here because one element has one background-image, so a
+     component cannot stack a sheen utility on a wash utility. */
+  --background-image-glass-liquid-card:
+    var(--lf-glass-liquid-sheen), var(--lf-glass-card);
+  --background-image-glass-liquid-card-deep:
+    var(--lf-glass-liquid-sheen), var(--lf-glass-card-deep);
+  --background-image-glass-liquid-modal:
+    var(--lf-glass-liquid-sheen), var(--lf-glass-modal);
+  --background-image-glass-liquid-shell:
+    var(--lf-glass-liquid-sheen), var(--lf-glass-shell);
+  /* The pane's blur (→ backdrop-blur-glass) */
+  --blur-glass: var(--lf-glass-blur);
+  /* glass-modal's own edge (→ border-glass-modal-edge) */
+  --color-glass-modal-edge: var(--lf-glass-modal-edge);
+  /* The team formation's pitch ground (→ bg-pitch-surface) */
+  --background-image-pitch-surface: var(--lf-pitch-surface);
+
+  /* Leaderboard podium grounds (→ bg-podium-gold, bg-podium-silver,
+     bg-podium-bronze) */
+  --background-image-podium-gold: var(--lf-podium-gold);
+  --background-image-podium-silver: var(--lf-podium-silver);
+  --background-image-podium-bronze: var(--lf-podium-bronze);
+
+  /* Neutral status tag (→ bg-tag-neutral, border-tag-edge) */
+  --background-image-tag-neutral: var(--lf-tag-neutral);
+  --color-tag-edge: var(--lf-tag-neutral-border);
+
+  /* Form fields (→ bg-field, border-field-border, border-field-active) */
+  --color-field: var(--lf-field-bg);
+  --color-field-border: var(--lf-field-border);
+  --color-field-active: var(--lf-field-border-active);
+
+  /* League card shell (→ bg-card-surface, border-card-edge) */
+  --color-card-surface: var(--lf-card-bg);
+  --color-card-edge: var(--lf-card-border);
+
+  /* Secondary/ghost button edge (→ border-button-edge) */
+  --color-button-edge: var(--lf-button-border);
+
+  /* Rank badge gradients (→ bg-badge-*) */
+  --background-image-badge-rookie: var(--lf-rank-rookie-gradient);
+  --background-image-badge-expert: var(--lf-rank-expert-gradient);
+  --background-image-badge-master: var(--lf-rank-master-gradient);
+  --background-image-badge-pro: var(--lf-rank-pro-gradient);
+  /* The Pro TAG's fill, distinct from the Pro TIER gradient above
+     (→ bg-badge-pro-fill) */
+  --background-image-badge-pro-fill: var(--lf-rank-pro-fill);
+
+  /* Effects (→ shadow-glow, shadow-glow-accent, shadow-glow-hover,
+     shadow-glass-hairline) */
+  --shadow-glow: var(--lf-glow);
+  --shadow-glow-accent: var(--lf-glow-accent);
+  --shadow-glow-hover: var(--lf-glow-hover);
+  --shadow-glass-hairline: var(--lf-glass-inset-hairline);
+  /* The liquid pane's lit edge and drop (→ shadow-glass-liquid), and the
+     edge alone (→ shadow-glass-liquid-edge) for a pane whose parent clips
+     it — `overflow: hidden` on an ancestor clips a child's box-shadow, so a
+     drop there paints nothing. */
+  --shadow-glass-liquid:
+    var(--lf-glass-liquid-edge), var(--lf-glass-liquid-drop);
+  --shadow-glass-liquid-edge: var(--lf-glass-liquid-edge);
+  /* The league card's shadow, one composed utility per state
+     (→ shadow-card, shadow-card-hover, shadow-card-completed,
+     shadow-card-completed-hover).
+     Composed for the same reason as --shadow-badge-pro below: two box-shadow
+     utilities on one element do not add up. The later rule in the compiled
+     stylesheet wins outright, so a `hover:` glow beside a resting one
+     REPLACES it — which is how a completed card lost the prize halo that is
+     its only difference (Figma 851:740) the moment a pointer arrived. */
+  --shadow-card: var(--lf-glass-liquid-edge), var(--lf-glass-liquid-drop);
+  --shadow-card-hover:
+    var(--lf-glass-liquid-edge), var(--lf-glass-liquid-drop),
+    var(--lf-glow-hover);
+  /* The hero, a live panel and a section tile (→ shadow-hero, shadow-live,
+     shadow-tile). Each is one composed utility, for the reason above. */
+  --shadow-hero:
+    var(--lf-glass-liquid-edge), var(--lf-glass-liquid-drop),
+    var(--lf-glow-violet);
+  --shadow-live:
+    var(--lf-glass-liquid-edge), var(--lf-glass-liquid-drop),
+    var(--lf-glow-live);
+  --shadow-tile: var(--lf-glow-tile);
+  --shadow-card-completed:
+    var(--lf-glass-liquid-edge), var(--lf-glass-liquid-drop),
+    var(--lf-glow-accent);
+  --shadow-card-completed-hover:
+    var(--lf-glass-liquid-edge), var(--lf-glass-liquid-drop),
+    var(--lf-glow-accent), var(--lf-glow-hover);
+  /* The Pro pill wears BOTH of its shadows (→ shadow-badge-pro). One utility,
+     because two would each set box-shadow and the second would win. */
+  --shadow-badge-pro: var(--lf-rank-pro-inner), var(--lf-glow-accent);
+
+  /* Radii (→ rounded-sm/md/lg/xl/full) */
+  --radius-xs: var(--lf-radius-xs);
+  --radius-sm: var(--lf-radius-sm);
+  --radius-md: var(--lf-radius-md);
+  --radius-lg: var(--lf-radius-lg);
+  --radius-xl: var(--lf-radius-xl);
+  --radius-full: var(--lf-radius-full);
+
+  /* Type scale (→ text-xs … text-4xl) */
+  --text-xs: var(--lf-text-xs);
+  --text-sm: var(--lf-text-sm);
+  --text-base: var(--lf-text-base);
+  --text-lg: var(--lf-text-lg);
+  --text-xl: var(--lf-text-xl);
+  --text-2xl: var(--lf-text-2xl);
+  --text-3xl: var(--lf-text-3xl);
+  --text-4xl: var(--lf-text-4xl);
+  --text-5xl: var(--lf-text-5xl);
+
+  /* Line heights (→ leading-display, leading-body) */
+  --leading-display: var(--lf-leading-display);
+  --leading-body: var(--lf-leading-body);
+
+  /* Fonts (→ font-body, font-display) */
+  --font-body: var(--lf-font-body);
+  --font-display: var(--lf-font-display);
+
+  /* Spacing multiplier (p-4, gap-2, …) */
+  --spacing: var(--lf-space-unit);
+}
+
+/*
+ * The PRO tier's edge.
+ *
+ * Figma draws the Pro tag (1056:1018) unlike the other three tiers: it is a
+ * pill whose 2px STROKE carries its own vertical gradient ("Rectangle 86
+ * (Stroke)", 1056:1052), lit by the accent glow, wrapped around a radial
+ * accent FILL (`bg-badge-pro-fill`) with the wordmark in `text-inverse`.
+ *
+ * The ring is a separate paint from both the fill and the tier gradient, so
+ * it gets `--lf-rank-pro-edge-gradient` rather than `--lf-rank-pro-gradient`.
+ *
+ * A gradient painted on the element itself and masked to the border ring would
+ * mask the label out with it, so it goes on a ::before layer. `padding: 2px`
+ * sets the ring's width; the two masks — one clipped to the content box, one
+ * to the whole layer — are composited with `exclude`, which keeps exactly the
+ * 2px difference between them.
+ *
+ * It lives here rather than in a component because @leaguefun/ui ships no CSS
+ * of its own, and both apps import this file.
+ */
+@utility rank-pro-edge {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 2px;
+    background: var(--lf-rank-pro-edge-gradient);
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+}
+
+/*
+ * Privy modal theming.
+ *
+ * The wallet modal is rendered by Privy's own SDK, outside our component tree,
+ * and it reads these custom properties. Without them the sign-in and
+ * transaction sheets arrive in Privy's default light chrome, which looks like
+ * a different product bolted onto the app — the single most jarring thing a
+ * player sees. Values mirror the legacy app so the modal matches the palette
+ * it sits on top of.
+ *
+ * Selector note: `html:root` is deliberate. Privy v3 injects its own
+ * `:root { --privy-color-*: ... }` stylesheet AFTER ours, and at equal
+ * specificity the later sheet wins — which made this whole block inert
+ * (measured: the modal rendered Privy's #020713 default). `html:root` is
+ * (0,1,1) and beats Privy's (0,1,0) regardless of order. The coarse ramp is
+ * also set via the SDK's `appearance` config in apps/web PrivyRuntime; this
+ * block refines it (success green, error red, exact surface steps).
+ */
+html:root,
+html body {
+  --privy-border-radius-sm: var(--lf-radius-sm);
+  --privy-border-radius-md: var(--lf-radius-md);
+  --privy-border-radius-lg: var(--lf-radius-xl);
+  --privy-border-radius-full: var(--lf-radius-full);
+
+  --privy-color-background: var(--lf-bg-deep);
+  --privy-color-background-2: var(--lf-surface-bright);
+  --privy-color-background-3: var(--lf-surface);
+
+  --privy-color-foreground: var(--lf-text);
+  --privy-color-foreground-2: rgba(255, 255, 255, 0.88);
+  --privy-color-foreground-3: var(--lf-text-secondary);
+  --privy-color-foreground-4: var(--lf-text-muted);
+  --privy-color-foreground-accent: var(--lf-accent);
+
+  /* Accent drives Privy's icons, pills and primary CTAs. Legacy pins it to
+     black so transaction-approval buttons read as black, not brand purple. */
+  --privy-color-accent: #000000;
+  --privy-color-accent-light: rgba(0, 0, 0, 0.32);
+  --privy-color-accent-lightest: rgba(0, 0, 0, 0.18);
+  --privy-color-accent-dark: #000000;
+  --privy-color-accent-darkest: #000000;
+
+  --privy-color-success: var(--lf-accent);
+  --privy-color-error: var(--lf-danger);
+  /* Derived from --lf-danger. This was a hardcoded rgba(239, 68, 68) — the
+     old Tailwind red — so it kept pointing at the retired colour while
+     --privy-color-error above followed the token. */
+  --privy-color-error-light: rgba(255, 30, 30, 0.25);
+}
+
+/* Ported from legacy tailwind.css: force the Privy modal to behave as a real
+ * fullscreen overlay. Legacy hit a bug where the modal mounted inline (a
+ * white block below the page) instead of as a fixed popup. The panel catches
+ * its own clicks; the backdrop passes them through.
+ *
+ * THE BACKDROP MUST NOT CARRY A Z-INDEX, and #privy-dialog MUST. They are
+ * different nodes and the difference is the whole rule:
+ *
+ * `#privy-modal-content` sits inside a Headless UI dialog panel carrying a
+ * transform, which creates a stacking context — so its z-index is trapped
+ * there and the subtree participates at `auto`. The backdrop used to be given
+ * 2147483000, which the panel could not outrank however large its own value
+ * was, so the dim painted over the sheet and its blur(3px) landed on the modal
+ * instead of the page: centred, complete and out of focus.
+ *
+ * `#privy-dialog` is the ancestor ABOVE that transform, so it is not trapped,
+ * and the rule below is the only thing that gives it a z-index — Privy ships
+ * none. It is what clears the app shell (header and tab bar 40, dialogs 50,
+ * toaster 60). Measured with it removed: the header paints over the dim at
+ * both widths, and on a phone a tab bar link takes the tap on the sheet's
+ * bottom control. Both halves are pinned in apps/web designTokens.test.ts.
+ * Measured in Chromium against a real app id, 2026-08-31. */
+#privy-dialog-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  pointer-events: none !important;
+  backdrop-filter: none !important;
+}
+
+#privy-dialog,
+#privy-modal-content {
+  position: relative !important;
+  z-index: 2147483647 !important;
+  pointer-events: auto !important;
+}

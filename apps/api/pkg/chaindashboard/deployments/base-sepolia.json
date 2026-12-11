@@ -1,0 +1,59 @@
+{
+  "_comment": "Source of truth for the live Base Sepolia Gateway deployment. The fork rehearsal pins and verifies this state before testing the candidate upgrade.",
+  "chainId": 84532,
+  "proxy": "0xbe655B4a422a48D9ddE3c78508540B9DbaAd27D7",
+  "_observedDeployment": {
+    "block": 44430134,
+    "transaction": "0x05aef3b5db9c220082ad902c5d69b49450fd3f60d4b23ea0e65c1fe33349eed6",
+    "receiptStatus": "0x1"
+  },
+  "implementation": "0x34BdBCD9Fd8d865c3AFBF81d1056f3314A2888a2",
+  "eventShapes": {
+    "note": "The live implementation emits this signature. The backend keeps the legacy decoder while any manifest names it.",
+    "LeagueCreated": "LeagueCreated(uint256,address)"
+  },
+  "roles": {
+    "admin": "0x051bC2040467841917Af3D587195Ad5F6dCC5161",
+    "maintainer": "0x051bC2040467841917Af3D587195Ad5F6dCC5161",
+    "signer": "0x57EE9d4a6ED17B2817C686917089948363F00138"
+  },
+  "adminSafe": {
+    "address": null,
+    "note": "No Safe holds DEFAULT_ADMIN_ROLE at the pinned block. The release checklist requires the owner to confirm the Sepolia approval path."
+  },
+  "feeRecipient": "0x57EE9d4a6ED17B2817C686917089948363F00138",
+  "paymentToken": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+  "proPrice": "100000000",
+  "voucherTypehash": "0x66aa4ea1c542ce3968744d555fb11b542e18c4bdd621f10a9ee12bb4bfb51e4d",
+  "solvencyBaseline": {
+    "block": 47462351,
+    "blockHash": "0x8dc0723482bac9b333545144a32374d16cdfa54a44f338a1e1572ff77b5702a4",
+    "paymentTokenBalance": "379625000",
+    "totalClaimable": "9500000",
+    "referralPool": "125000",
+    "activePrizepool": "350000000",
+    "excess": "20000000"
+  },
+  "layoutBaselineRef": {
+    "file": "deployments/base-sepolia.layout.json",
+    "note": "Sourcify reports 14 storage entries through slot 15. The fork rehearsal proves slots 16 through 18 are empty."
+  },
+  "sourceProvenance": {
+    "repo": "leaguefun-web3",
+    "commit": "2baa1ddd",
+    "path": "contracts/Gateway.sol",
+    "verification": "Sourcify exact creation and runtime match 43063605, verified 2026-07-30. Compiler 0.8.24, optimizer 2000, via IR, Paris."
+  },
+  "_verified": {
+    "when": "2026-09-29, block 47462351, configured Base Sepolia RPC, all reads read-only",
+    "chainId": "eth_chainId -> 84532",
+    "implementation": "ERC-1967 implementation slot -> 0x34BdBCD9Fd8d865c3AFBF81d1056f3314A2888a2",
+    "source": "Sourcify exact match source equals leaguefun-web3 contracts/Gateway.sol at 2baa1ddd",
+    "layout": "Sourcify storage layout has 14 entries in slots 0-15; eth_getStorageAt slots 16 through 18 returned zero",
+    "roles": "Deployment RoleGranted logs show ADMIN and MAINTAINER on 0x051b...5161 and SIGNER on 0x57EE...0138. No RoleRevoked logs exist through the pinned block.",
+    "adminCustody": "ADMIN and MAINTAINER are the same EOA. No Safe holds DEFAULT_ADMIN_ROLE at the pinned block.",
+    "config": "feeRecipient=0x57EE...0138, paymentToken=0x036C...CF7e, proPrice=100000000, and the 9-field voucher typehash matches",
+    "solvency": "balance 379625000 = totalClaimable 9500000 + referralPool 125000 + activePrizepool 350000000 + excess 20000000",
+    "eventShapes": "The live runtime contains LeagueCreated(uint256,address) and not the three-parameter signature"
+  }
+}

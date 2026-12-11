@@ -1,0 +1,17 @@
+# Issue #228: keep secret-bearing files out of the build context entirely,
+# so they can never land in an image layer via the Dockerfile's `COPY . .`
+# regardless of how they're delivered to the running container. Real secrets
+# only ever reach the api/scheduler containers at runtime, via the Docker
+# Compose `secrets:` mount (see compose.yaml, pkg/config.LoadSecretsConfig).
+#
+# config/config.yaml is ALSO excluded (issue #232), even though it's not a
+# secret: it's now a single untracked, per-server file (merged app config +
+# scheduler tuning), delivered at runtime via a plain bind mount instead of
+# being baked into the shared image — the same reasoning as secrets.yaml,
+# just for a non-secret architectural reason (every server otherwise ships
+# every other environment's config values, unused, on disk).
+.env
+config/config.env
+config/secrets.env
+config/secrets.yaml
+config/config.yaml

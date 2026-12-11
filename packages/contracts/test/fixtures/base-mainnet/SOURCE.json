@@ -1,0 +1,44 @@
+{
+  "purpose": "Immutable offline source fixture for the deployed Base Gateway implementation. This fixture is source provenance, not a mainnet state snapshot.",
+  "upstream": {
+    "repository": "git@github.com:DeDraft/leaguefun-web3.git",
+    "availableTip": "b8ea61feaf6ac5f1486334892d4b377aece91e8b",
+    "availableParent": "b020fd8e6024057b16b68a78644aafbe437eb317"
+  },
+  "files": {
+    "contracts/LegacyGateway.sol": {
+      "upstreamPath": "contracts/Gateway.sol",
+      "gitBlob": "d227eb092345d3604fea9c336d574814c3518956"
+    },
+    "contracts/interfaces/IGateway.sol": {
+      "gitBlob": "3b9d44a448fcc7a8d0e361678ba4819882ca89b9"
+    }
+  },
+  "compiler": {
+    "solc": "0.8.24",
+    "optimizer": true,
+    "optimizerRuns": 2000,
+    "viaIR": true,
+    "evmVersion": "paris",
+    "openzeppelin": "5.4.0"
+  },
+  "mainnet": {
+    "chainId": 8453,
+    "proxy": "0xc62D6349D3564BD06acE93F1c1Ab6De30eDd85EB",
+    "implementation": "0x3830b30c3930fbFDFE6f211Fbb2ECc194a0021e6",
+    "operatorSuppliedDeployBlock": 48495195,
+    "observedDeploymentBlock": 48495196,
+    "observedDeploymentBlockHash": "0x152f44ee2f9b723a288222f5ffa15fc49ba6386694a184a45e96a9d7d595755a",
+    "deploymentTransaction": "0x7722b0e97d29e5c646c4c04cd0af57c4522e07a735bb3f9c1da08855607b2e1b",
+    "pinnedForkBlock": 50949315,
+    "pinnedForkBlockHash": "0x23acb118bdb68f6865cc5ae6437bf252fc0fa6b330aa5d4faf779d251fadcf03",
+    "knownState": {
+      "claimBeneficiary": "0x5ff9194320ca6c455F9C211305F31F4Ec058952F",
+      "claimable": "6395000",
+      "nonce": "1",
+      "referralBeneficiary": "0x0430575Fe0e27a150AC952Cf2304d3ebFb98B929",
+      "referralClaimable": "2250000",
+      "referralNonce": "26"
+    }
+  }
+}

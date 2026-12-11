@@ -1,0 +1,226 @@
+# gitleaks configuration.
+#
+# The default rules stay ON. This file only exempts a small, explicit set of
+# FAKE credentials that exist so the secret-redaction tests have something
+# realistic to redact. A scrubber test cannot prove it removes a Privy JWT
+# unless the fixture is shaped like a Privy JWT, so these files will always
+# trip a secret scanner. That is the test working, not a leak.
+#
+# The exemption is by VALUE, not by path. A real credential pasted into one of
+# those same test files still fails the scan. Adding a new fixture therefore
+# fails CI until it is registered here — which is the point: every fake secret
+# in this repo is listed in one place a reviewer can read.
+#
+# Provenance of each value below is stated so nobody has to take it on trust.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fixtures for the secret-redaction tests (docs/SECURITY.md)"
+regexTarget = "match"
+regexes = [
+  # anvil's well-known development account #0 private key. Published in the
+  # Foundry docs and funded on every local chain; worthless anywhere else.
+  '''0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80''',
+
+  # RFC 6238 / Google Authenticator canonical test TOTP secret ("Hello!\xDE\xAD\xBE\xEF"
+  # base32-encoded). Used by every TOTP implementation's own test vectors.
+  '''JBSWY3DPEHPK3PXPGJQWEZLTORXW4Z3M''',
+
+  # Hand-built JWTs. Both decode to throwaway payloads and carry a signature
+  # that is literally the base64 of the word "signature" — no key ever signed
+  # them, so neither verifies against anything.
+  '''eyJhbGciOiJFUzI1NiJ9\.eyJzdWIiOiJkaWQ6cHJpdnk6eHgifQ\.c2lnbmF0dXJl''',
+  '''3s9Xk1rF6mQpZ2vLnT8bWc0dYhJgAeRu7iOx4KsNlPz''',
+
+  # Random strings typed by hand to stand in for an admin session token and a
+  # CoinGecko key. They authenticate against nothing.
+  '''s8Kd0pQvL3nR7yTgB2mXwZaF6hJcE1uY''',
+  '''CG-9xTqLm4RvPkN2wZbY7dHfA3s''',
+
+  # Strings typed to stand in for a Web Push p256dh key and auth secret in the
+  # log-scrub test of the push-subscribe route. No subscription and no push
+  # service uses them.
+  '''BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u''',
+  '''tBHItJI5svbpez7KI4CCXg''',
+
+  # The example user snowflake from Discord's API reference ("Snowflakes").
+  # A Discord ID is public, and this one belongs to Discord's docs.
+  '''175928847299117063''',
+
+  # Placeholder Alchemy path in a sample RPC URL. Not a provisioned project.
+  '''Kx7pQm2LvR9tN4wZbY6dHfA3sJcE1uY0''',
+
+  # anvil / Hardhat well-known dev accounts #0–#13 for the standard
+  # "test test test test test test test test test test test junk" mnemonic.
+  # Published in the Foundry and Hardhat docs; deterministic on every dev
+  # chain; hold nothing anywhere real. Used by the Deno e2e suite
+  # (apps/api/tests) and dev/up.sh.
+  '''0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80''',
+  '''0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d''',
+  '''0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a''',
+  '''0x7c852118294e51e653712a81e05800f419141751be58f605c371e15141b007a6''',
+  '''0x47e179ec197488593b187f80a00eb0da91f1b9d0b13f8733639f19c30a34926a''',
+  '''0x8b3a350cf5c34c9194ca85829a2df0ec3153be0318b5e2d3348e872092edffba''',
+  '''0x92db14e403b83dfe3df233f83dfa3a0d7096f21ca9b0d6d6b8d88b2b4ec1564e''',
+  '''0x4bbbf85ce3377467afe5d46f804f221813b2bb87f24d81f60f1fcdbf7cbf4356''',
+  '''0xdbda1821b80551c9d65939329250298aa3472ba22feea921c0cf5d620ea67b97''',
+  '''0x2a871d0798f97d79848a013d4936a73bf4cc922c825d33c1cf7073dff6d409c6''',
+  '''0xf214f2b2cd398c806f84e317254e0f0b801d0643303237d97a22a48e01628897''',
+  '''0x701b615bbdfb9de65240bc28bd21bbc0d996645a3dd57e7b12bc2bdf6f192c82''',
+  '''0xa267530f49f8280200edf313ee7af6b827f2a8bce2897751d06a843f644967b1''',
+  '''0x47c99abed3324a2707c28affff1267e45918ec8c3f20b8aa892e8b065d2942dd''',
+
+  # A TYPO of anvil key #0 that briefly lived in dev/up.sh history (last 12
+  # hex differ). Never a real key — it derives to an address that has never
+  # existed anywhere. Listed so history scans stay green.
+  '''0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d5f4d3fa8c1''',
+
+  # USDC's public token contract address on Base, in deployments/base-mainnet.json.
+  '''0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913''',
+
+  # The same token on Base SEPOLIA, in deploy/test/config.yaml. Circle's
+  # published testnet USDC — an address, so public by definition; the generic
+  # rule fires on its entropy because it sits under a `token_address:` key.
+  '''(?i)0x036CbD53842c5426634e7929541eC2318f3dCF7e''',
+
+  # Circle's USDC mint on Solana devnet, the payment_token GET /chains serves
+  # on test.league.fun. A public mint address; the rule fires on its entropy
+  # under a `payment_token:` key in web and core test fixtures.
+  '''4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU''',
+
+  # apps/api/tests/src/auth.ts STRIPS PEM headers before importing the local
+  # dev JWT key from env. The rule matches the header string literal in the
+  # .replace() call — code that handles keys, not a key. Anchored to the
+  # replace-call context so an actual pasted PEM block still fails the scan.
+  '''\.replace\("-----(BEGIN|END) PRIVATE KEY-----", ""\)''',
+
+  # anvil dev account ADDRESSES #0–#13 (public by definition — they appear on
+  # every block explorer). The historical e2e wallet map keyed address →
+  # config.WALLET_N_KEY, and the generic rule reads the hex address as the
+  # "secret" because a key-named identifier sits next to it.
+  '''(?i)0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266''',
+  '''(?i)0x70997970c51812dc3a010c7d01b50e0d17dc79c8''',
+  '''(?i)0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc''',
+  '''(?i)0x90f79bf6eb2c4f870365e785982e1f101e93b906''',
+  '''(?i)0x15d34aaf54267db7d7c367839aaf71a00a2c6a65''',
+  '''(?i)0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc''',
+  '''(?i)0x976ea74026e726554db657fa54763abd0c3a0aa9''',
+  '''(?i)0x14dc79964da2c08b23698b3d3cc7ca32193d9955''',
+  '''(?i)0x23618e81e3f5cdf7f54c3d65f7fbc0abf5b21e8f''',
+  '''(?i)0xa0ee7a142d267c1f36714e4a8f75612f20a79720''',
+  '''(?i)0xbcd4042de499d14e55001ccbb24a551f3b954096''',
+  '''(?i)0x71be63f3384f5fb98995898a86b02fb2426c5788''',
+  '''(?i)0xfabb0ac9d68b0b445fb7357272ff202c5651694a''',
+  '''(?i)0x1cbd3b2770909d4e10f157cabc84c7264073c9ec''',
+
+  # The counting-pattern ADDRESS the TypeScript tests use wherever a wallet
+  # has to be displayed: `packages/core`'s `shortenHex` and `accountMenuIdentity`
+  # cases, and `apps/web`'s account-dropdown test. It is 0x followed by
+  # "1234567890abcdef" twice and "12345678" — typed by hand, derived from no
+  # key, and holding nothing on any chain. An address is public by definition
+  # anyway; the generic rule fires only on the ASSIGNMENT shape
+  # (`authMock.walletAddress = "0x…"`), which is why the same literal passes
+  # unremarked as a function argument two packages over.
+  '''(?i)0x1234567890abcdef1234567890abcdef12345678''',
+
+  # Invented CONTRACT ADDRESSES in pkg/config's gateway-lineage tests (the
+  # PR #305 port). Addresses are public by definition; the rule fires only
+  # because they sit beside the identifier "secrets" in the call.
+  '''(?i)0xbe655b4a422a48d9dde3c78508540b9dbaad27d7''',
+  '''(?i)0x9eb13b37a67a922a804539e56e712f739bc88bfc''',
+
+  # v1's checked-in ES256 TEST keypair for signing local test JWTs (ported in
+  # commit 94d0d10, since moved to env — this exempts the historical blob).
+  # The matching public key only ever sat in a local api/.env as
+  # TEST_VERIFICATION_KEY; production verifies against Privy's JWKS, so this
+  # key cannot mint a token production accepts. Matched by its distinctive
+  # first DER line, so any OTHER pem block still fails the scan.
+  '''MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgJtvmRPrq7l74P4K5''',
+
+  # RFC 8291 §5 "Push Message Encryption Example" — every value in the
+  # specification's own worked example, reproduced verbatim by
+  # apps/api/pkg/webpush/webpush_test.go and apps/web/src/lib/webPush.test.ts.
+  #
+  # These are the most PUBLISHED bytes in this file: they are printed in an
+  # IETF standards-track RFC, and every Web Push implementation in existence
+  # tests against them. Pinning the implementation to them is what lets
+  # pkg/webpush be first-party crypto rather than a dependency (see its package
+  # doc), so they cannot be replaced with random values without giving up the
+  # only external check the package has.
+  #
+  # Two of them are labelled "private" and are exempted deliberately: they are
+  # the RFC's example receiver and sender keys, published alongside the
+  # ciphertext they produce, and they protect nothing.
+  '''BP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A8''',  # as_public
+  '''BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4''',  # ua_public
+  '''BTBZMqHH6r4Tts7J_aSIgg''',                                                                   # auth_secret
+  '''yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw''',                                              # as_private
+  '''q1dXpw3UpT5VOmu_cf_v6ih07Aems3njxI-JWgLcM94''',                                              # ua_private
+
+  # Public addresses in test fixtures, which the generic-key rule cannot tell
+  # from credentials. None is a key: each is an address anyone can derive.
+  # - The Solana public keys of the Go vector files. packages/solana/tests
+  #   derives them from fixed test seeds and program-derived address seeds
+  #   (go-program-vectors.test.ts, go-transaction-vectors.test.ts).
+  # - EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v: the mainnet USDC mint.
+  # - 0x5FbDB2315678afecb367f032d93F642f64180aa3: the first contract anvil
+  #   deploys from account #0.
+  # - evm-31337-a51c...91c0: the local Gateway's registry key.
+  '''0x5FbDB2315678afecb367f032d93F642f64180aa3''',
+  '''2RK29d4EBwyRHmeBKaZo7pTU5gbBAAjETfyaBDrdaknT''',
+  '''2btLJAAb1S3x6hZYdVyAePjqtQYi2ZBSRGy4569RZu8h''',
+  '''2iXtA8oeZqUU5pofxK971TCEvFGfems2AcDRaZHKD2pQ''',
+  '''2sa25ZawmSmhVPY47Tf7rFTJGFE8ff8dxqkgdCzGL6RX''',
+  '''3znAGhp6Tk4kmebhXnk9K3jaTMffu82PJfEG91AeRkq2''',
+  '''4tus8x86syXout72VsMSVKMAmACFcHYzQb63JNv1pFBo''',
+  '''5Z6Ay5NEcbg3xhopc522sBCRXQujkTiuDRnHGfQdcnSf''',
+  '''66tYrNJgdvAPGJU5Q1xhi2awMr5NdQ4k9skcuVojKEZa''',
+  '''7LSfLv2S6K7zMPrgmJDkZoJNhWvWRzpU7qt9uMR5yz8G''',
+  '''84hpoYb2cgCo4d5D2b5s7khE7SoHAJCLQNbfu1NsQNWy''',
+  '''8RAjgFmAtxCLgUgnv3AXKmi822n4ur6T41V9VTtkP9tE''',
+  '''AzXW61LgzhJTXN1so7rBR5auU2oCSzRyNEqFxPkZct3G''',
+  '''BY28aqpT2Wc2AynercxPrNZmHFS3G2CBzShSw96aPFY5''',
+  '''CBPs7f46aAZp4xfBNCbSWxT9xwLr78pe5aCRzqqNycda''',
+  '''CECeGXDi6EHuhpwz19uyjjEnsRGNXodFYqCRgdLmLRkt''',
+  '''CLgkj2ReAC27sKejYBrF63qVv1664RotByq5nnedp7bk''',
+  '''CrEeiB5fFgV1TXktJg4ayc8FhfEBg2t5wDfbUxQrpEwU''',
+  '''DSpT4czDpDRgAMadXApixo6XZ7HuWrx42tznv6694cU8''',
+  '''EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v''',
+  '''GfW4dTA9UsbVdraqRUAvMLDauYsQmNqJt1fXU8vkuFuW''',
+  '''GhFJh9xhWQULf6W1WJLNTViiTWEs4wAj3FevZ616wxL2''',
+  '''HqznL4EpJTbWZmqqetb4sJPftBUN1s6uNdQURBAfAsBr''',
+  '''J4fW4KnyFeu9ny8h5zLnj9Fpu9HyKRPL1YdZzf9xodX4''',
+  '''J62JKhGHaRpnHNKQP4HQjJEL8uQBhHoDKsHT1MqA1LrX''',
+  # Public account keys emitted by the @solana/web3.js transaction-vector
+  # generator. They are message account metadata, not private keys; the
+  # corresponding fixture pins Go's transaction builder to web3.js bytes.
+  '''6TcyBfPdBt1kjsvDZLzmBFnuMaLWiTaAt4RjUr9VA5YD''',
+  '''3BuW9SR5tG6VFK4MmkQQ3Ak8ny1K1Vv5Uz7is8Aa5pwG''',
+  '''6c5fX1cKYGRNNbozjDdUr2s5vfUuS1XTistmZeG2kZY6''',
+  '''7nLFtY5yiR4CZnkB6bYMth3bbAns9DnFhtgjHGqcCiRn''',
+  '''4MfyR4G3NWfVRDWo6iNAHDBZqWMgwZX6FNtMqEW3a9JT''',
+  '''4Mz4Y6iXdBdAbPMv874YWPgH2oy6QKARovMt2pNurh6e''',
+  '''32kSi9P4AoNDrV7B2GVa6iGaXADP539vT5tpixnfrRej''',
+  '''evm-31337-a51c1fc2f0d1a1b8494ed1fe312d7c3a78ed91c0''',
+
+  # The Aurea webhook test secret. Its base64 half decodes to the text
+  # "league.fun webhook test key 0001". It signs nothing outside the tests.
+  '''whsec_bGVhZ3VlLmZ1biB3ZWJob29rIHRlc3Qga2V5IDAwMDE=''',
+
+  # Circle's EURC mint on Solana mainnet, in the Aurea settings fixture.
+  # A mint address is public.
+  '''HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr''',
+
+  # A Discord user ID in the Discord-gated league tests. A user ID is a
+  # public identifier, not a credential.
+  '''175928847299117063''',
+]
+
+paths = [
+  # Vendored third-party code. OpenZeppelin's ERC-7201 storage-location
+  # constants are 32-byte hex that a generic-key rule cannot tell from a
+  # credential. We never edit vendored files, so nothing of ours hides here.
+  '''packages/contracts/lib/''',
+]

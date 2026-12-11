@@ -1,0 +1,210 @@
+x-postgres-env: &postgres-env
+  POSTGRES_USER: root
+  # Compose-internal DB networking wiring (issue #228 explicitly leaves these
+  # out of the config.yaml/secrets.yaml migration): always "db"/"trust" on
+  # every environment (local, test server, prod), so they're plain literals
+  # here instead of round-tripping through a config file.
+  POSTGRES_HOST: db
+  POSTGRES_HOST_AUTH_METHOD: trust
+
+# Issue #228: APP_ENV, GATEWAY_CONFIRMATION_BLOCKS, and GATEWAY_MOCK_NONCE are
+# NOT part of the config.yaml/secrets.yaml schema. APP_ENV still gates the
+# production hard-guard (pkg/config.LoadAPI/LoadScheduler) even though it no
+# longer selects a config.yaml section (issue #228 removed that concept
+# entirely — config.yaml is a single flat, per-server file now); the other
+# two are optional dev/test tuning knobs previously riding along in
+# config.env. Now that config.env/secrets.env are no longer wired into these
+# containers via env_file, they're sourced from the host shell environment
+# (or a project-root .env compose reads for ${...} substitution) at
+# `docker compose up` time.
+#
+# Issue #235 — FAIL-CLOSED: APP_ENV now resolves to production-strict mode for
+# EVERY value except the exact dev allowlist {"development","dev","local",
+# "test"} (pkg/config.ResolveMode). Unset resolves to "" → production-strict:
+# the api/scheduler will REFUSE TO BOOT if any dev/mock flag (dev_api,
+# test_verification_key, gateway_mock_nonce) is set. This is intentional for
+# prod/testnet servers. Local dev opts back into development mode via
+# compose.local.yaml, which sets APP_ENV=development explicitly. Keep this
+# base value strict — do NOT default it to a dev value here.
+x-app-env: &app-env
+  APP_ENV: ${APP_ENV:-}
+  GATEWAY_CONFIRMATION_BLOCKS: ${GATEWAY_CONFIRMATION_BLOCKS:-}
+  GATEWAY_MOCK_NONCE: ${GATEWAY_MOCK_NONCE:-}
+
+# Issue #228: config/secrets.yaml (untracked, per-server) is delivered to the
+# api/scheduler containers as a Docker Compose file-based secret rather than
+# env_file, so its contents never land in `docker inspect`/`env` output.
+# Mounted read-only at /run/secrets/app_secrets (the compose default for a
+# secret named "app_secrets") — see pkg/config.LoadSecretsConfig /
+# SECRETS_CONFIG_PATH.
+secrets:
+  app_secrets:
+    file: ./config/secrets.yaml
+
+services:
+  db:
+    # LF_DB_TAG, LF_DB_MOUNT and LF_DB_VOLUME live in this box's .env. The
+    # PostgreSQL 18 move wrote them (docs/DEPLOY-RUNBOOK.md §15). Each default
+    # names what the box selects, so a box without them runs the same database
+    # (docs/DECISIONS.md, 2026-12-08). A new major refuses an old volume, so a
+    # tag edit here cannot move a major.
+    #
+    # A TAG THAT MOVES THE DEBIAN BASE MOVES GLIBC, AND THAT IS THE RISKY PART
+    # HERE. db-data is `external: true`, and nothing in this repo pins a locale,
+    # so the cluster was initdb'd under the image default en_US.utf8 — a GLIBC
+    # collation. Change glibc under it and text sorts differently.
+    #
+    # It does not crash. Text btree indexes go subtly mis-ordered: lookups miss
+    # rows that are there, and UNIQUE stops being unique. Exposed here are the
+    # four indexes over free text — leagues.name, pending_leagues.name,
+    # admin_users.email (all UNIQUE) and scheduler_heartbeat.ticker_name (PK).
+    # The hex-only ones do not move; ASCII ordering is stable across glibc.
+    #
+    # A restore into a new volume rebuilds every index. On the same volume, the
+    # REINDEX and the collation refresh in step 6 of docs/DEPLOY-RUNBOOK.md must
+    # follow the first start.
+    #
+    # Local and CI cannot surface this — they initdb fresh every run. Only this
+    # external volume is exposed.
+    image: postgres:${LF_DB_TAG:-18.7}
+    container_name: db
+    restart: always
+    environment:
+      <<: *postgres-env
+    ports:
+      - 127.0.0.1:5432:5432
+    volumes:
+      - db-data:${LF_DB_MOUNT:-/var/lib/postgresql}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U root"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+      start_period: 2s
+  # One-shot schema migrator (issue #6). It applies the numbered migrations in
+  # db/migrations under the schema_migrations ledger, then the enum pre-hook,
+  # AutoMigrate and the constraint/index/seed post-hook, then exits.
+  # api/scheduler wait for it to complete so they never see a half-built
+  # schema — and so a migration that refuses to run unattended stops the
+  # deploy rather than letting a service start on the wrong schema.
+  migrate:
+    image: backend
+    command: /usr/local/bin/migrate
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+      args:
+        SERVICE_DIR: migrate
+    environment:
+      <<: *postgres-env
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+  scheduler:
+    image: backend
+    command: /usr/local/bin/scheduler
+    # Auto-recover from an unexpected exit (e.g. an unhandled panic) instead of
+    # staying down until someone notices — defense-in-depth alongside the
+    # graceful RPC-reconnect backoff (issue #210).
+    restart: unless-stopped
+    # Graceful shutdown (#242): give the scheduler time to drain in-flight guarded
+    # runners (an on-chain distributeLeague's Distribute+WaitMined can take tens of
+    # seconds) before Docker escalates SIGTERM to SIGKILL. Must exceed
+    # schedulerDrainBudget (50s); Docker's default is only 10s, which would SIGKILL
+    # mid-distribution and defeat the graceful-shutdown handler entirely.
+    stop_grace_period: 60s
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+      args:
+        SERVICE_DIR: scheduler
+    environment:
+      <<: [*postgres-env, *app-env]
+    secrets:
+      - app_secrets
+    # Single merged non-secret config file (app config, issue #228 + scheduler
+    # cadence/window tuning, issue #225 — merged into one flat file by #228),
+    # read by pkg/config.LoadConfig. Unlike secrets.yaml this isn't a Compose
+    # `secrets:` mount (those protections are for real secrets); it's a plain
+    # bind mount because config.yaml is deliberately excluded from the image
+    # build context (.dockerignore) — every server holds only its own copy,
+    # so baking it into the one shared image would leak every other
+    # environment's values into every running container. This is the *only*
+    # way the file reaches the container at runtime (there's no image-baked
+    # fallback copy any more).
+    volumes:
+      - ./config/config.yaml:/src/config/config.yaml:ro
+    ports:
+      - 8080:8080
+    depends_on:
+      db:
+        condition: service_started
+      migrate:
+        condition: service_completed_successfully
+  api:
+    image: backend
+    command: /usr/local/bin/api
+    # Graceful shutdown (#242): give the API time to drain in-flight requests —
+    # notably the long-poll confirm handlers that block up to ~30s — before Docker
+    # escalates SIGTERM to SIGKILL. Must exceed apiDrainBudget (35s); Docker's
+    # default 10s would cut live confirm requests off mid-flight.
+    stop_grace_period: 45s
+    environment:
+      <<: [*postgres-env, *app-env]
+    secrets:
+      - app_secrets
+    # Single merged non-secret config file — see the scheduler service's
+    # comment above for why this is a plain bind mount rather than baked
+    # into the image or a Compose `secrets:` mount.
+    volumes:
+      - ./config/config.yaml:/src/config/config.yaml:ro
+    ports:
+      - 80:8080
+    depends_on:
+      db:
+        condition: service_started
+      migrate:
+        condition: service_completed_successfully
+  # Automated Postgres backups (issue #252). A sidecar on the same postgres
+  # image as `db` (so pg_dump matches the server major exactly) that dumps the
+  # `root` database on a fixed interval to a host bind-mount OUTSIDE the
+  # container — ./db-backups on whichever server pulled this repo — gzipped,
+  # with rotation. Shipping it in the base compose means a plain
+  # `git pull && docker compose up -d` arms backups on test/prod with zero
+  # manual host setup. On-VPS only by design (no offsite/object-storage target,
+  # per the #252 scope decision): guards against DB corruption, bad migrations,
+  # and accidental drops — NOT total host loss. Tune per server via
+  # BACKUP_INTERVAL_SECONDS / BACKUP_KEEP (host env or a project-root .env);
+  # defaults are 6h cadence, keep newest 28 (~1 week). The dump script is a
+  # read-only bind mount rather than image-baked so it stays out of the built
+  # `backend` image and is trivially inspectable on the host.
+  db-backup:
+    image: postgres:${LF_DB_TAG:-18.7}
+    container_name: db-backup
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: root
+      PGDATABASE: root
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-21600}
+      BACKUP_KEEP: ${BACKUP_KEEP:-28}
+      # Self-verify every dump by restoring it into a throwaway scratch DB and
+      # checking it loads (set to 0 to disable). Costs a transient restore on the
+      # same server each cycle — cheap at this scale, and it's what makes a
+      # backup trustworthy instead of hopeful.
+      BACKUP_VERIFY: ${BACKUP_VERIFY:-1}
+    entrypoint: ["bash", "/usr/local/bin/db-backup.sh"]
+    volumes:
+      - ./db/ops/backup.sh:/usr/local/bin/db-backup.sh:ro
+      - ./db-backups:/backups
+    depends_on:
+      db:
+        condition: service_healthy
+
+networks:
+  leaguefun_network: # just use default settings
+volumes:
+  db-data:
+    name: ${LF_DB_VOLUME:-db-data-pg18}
+    external: true

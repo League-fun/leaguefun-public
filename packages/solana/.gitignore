@@ -1,0 +1,7 @@
+.anchor/
+# Local deploy state only: the inventory, its lock, and the stack files. The
+# mainnet inventory holds public addresses only and is committed.
+deployments/*
+!deployments/mainnet-cluster.json
+node_modules/
+target/

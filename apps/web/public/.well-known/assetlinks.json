@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "fun.league.app",
+      "sha256_cert_fingerprints": [
+        "1C:B4:3B:83:29:D1:11:F5:A3:11:C4:14:59:84:99:4F:DD:85:1A:12:60:65:65:52:B6:F0:7C:80:52:3B:30:32"
+      ]
+    }
+  }
+]

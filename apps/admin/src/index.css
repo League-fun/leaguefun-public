@@ -1,0 +1,11 @@
+@import "tailwindcss";
+@import "@leaguefun/tokens/theme.css";
+
+/* Tailwind must scan the shared UI primitives for utility candidates. */
+@source "../../../packages/ui/src";
+
+body {
+  background-color: var(--lf-bg);
+  color: var(--lf-text);
+  font-family: var(--lf-font-body);
+}

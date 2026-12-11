@@ -1,0 +1,62 @@
+chain_sync_state c chain_sync_state_id_check :: CHECK ((id = true))
+chain_sync_state p chain_sync_state_pkey :: PRIMARY KEY (id)
+coin_snapshots p coin_snapshots_pkey :: PRIMARY KEY ("time", coin_id)
+contract_events p contract_events_pkey :: PRIMARY KEY (id)
+contract_events u contract_events_tx_hash_log_index_key :: UNIQUE (tx_hash, log_index)
+league_leaderboards f league_leaderboards_league_id_fkey :: FOREIGN KEY (league_id) REFERENCES leagues(id) ON DELETE CASCADE
+league_leaderboards f league_leaderboards_user_id_fkey :: FOREIGN KEY (user_id) REFERENCES users(privy_user_id) ON DELETE CASCADE
+league_leaderboards p league_leaderboards_pkey :: PRIMARY KEY (id)
+league_leaderboards u league_leaderboards_league_id_user_id_key :: UNIQUE (league_id, user_id)
+league_participants f league_participants_league_id_fkey :: FOREIGN KEY (league_id) REFERENCES leagues(id) ON DELETE CASCADE
+league_participants f league_participants_user_id_fkey :: FOREIGN KEY (user_id) REFERENCES users(privy_user_id) ON DELETE CASCADE
+league_participants p league_participants_pkey :: PRIMARY KEY (league_id, user_id)
+league_rewards c league_rewards_amount_bps_check :: CHECK (((amount_bps > 0) AND (amount_bps <= 10000)))
+league_rewards f league_rewards_league_id_fkey :: FOREIGN KEY (league_id) REFERENCES leagues(id) ON DELETE CASCADE
+league_rewards f league_rewards_user_id_fkey :: FOREIGN KEY (user_id) REFERENCES users(privy_user_id) ON DELETE CASCADE
+league_rewards p league_rewards_pkey :: PRIMARY KEY (id)
+league_rewards u league_rewards_league_id_user_id_key :: UNIQUE (league_id, user_id)
+leagues c leagues_check :: CHECK (((enrollment_start < enrollment_end) AND (enrollment_end <= start_time) AND (start_time < end_time)))
+leagues c leagues_custom_must_have_entry_code :: CHECK (((league_type = 'scheduled'::text) OR (entry_code IS NOT NULL)))
+leagues c leagues_custom_name_max_25 :: CHECK (((league_type <> 'custom'::text) OR (char_length(name) <= 25)))
+leagues c leagues_entry_code_format :: CHECK (((entry_code IS NULL) OR (entry_code ~ '^[A-Z]{4}[0-9]{2}$'::text)))
+leagues c leagues_entry_fee_check :: CHECK ((entry_fee >= 0))
+leagues c leagues_league_type_check :: CHECK ((league_type = ANY (ARRAY['scheduled'::text, 'custom'::text])))
+leagues c leagues_prize_pool_nonneg_int :: CHECK ((prize_pool ~ '^[0-9]+$'::text))
+leagues f leagues_creator_user_id_fkey :: FOREIGN KEY (creator_user_id) REFERENCES users(privy_user_id)
+leagues p leagues_pkey :: PRIMARY KEY (id)
+match_participants f match_participants_match_id_fkey :: FOREIGN KEY (match_id) REFERENCES matches(id) ON DELETE CASCADE
+match_participants f match_participants_user_id_fkey :: FOREIGN KEY (user_id) REFERENCES users(privy_user_id) ON DELETE CASCADE
+match_participants p match_participants_pkey :: PRIMARY KEY (match_id, user_id)
+match_participants u match_participants_league_id_round_number_user_id_key :: UNIQUE (league_id, round_number, user_id)
+matches f matches_league_id_fkey :: FOREIGN KEY (league_id) REFERENCES leagues(id) ON DELETE CASCADE
+matches p matches_pkey :: PRIMARY KEY (id)
+notifications f notifications_user_id_fkey :: FOREIGN KEY (user_id) REFERENCES users(privy_user_id) ON DELETE CASCADE
+notifications p notifications_pkey :: PRIMARY KEY (id)
+pending_league_participants f pending_league_participants_league_id_fkey :: FOREIGN KEY (league_id) REFERENCES leagues(id) ON DELETE CASCADE
+pending_league_participants f pending_league_participants_user_id_fkey :: FOREIGN KEY (user_id) REFERENCES users(privy_user_id) ON DELETE CASCADE
+pending_league_participants p pending_league_participants_pkey :: PRIMARY KEY (league_id, user_id)
+pending_leagues c pending_leagues_check :: CHECK (((enrollment_start < enrollment_end) AND (enrollment_end <= start_time) AND (start_time < end_time)))
+pending_leagues c pending_leagues_custom_must_have_entry_code :: CHECK (((league_type = 'scheduled'::text) OR (entry_code IS NOT NULL)))
+pending_leagues c pending_leagues_custom_name_max_25 :: CHECK (((league_type <> 'custom'::text) OR (char_length(name) <= 25)))
+pending_leagues c pending_leagues_entry_code_format :: CHECK (((entry_code IS NULL) OR (entry_code ~ '^[A-Z]{4}[0-9]{2}$'::text)))
+pending_leagues c pending_leagues_entry_fee_check :: CHECK ((entry_fee >= 0))
+pending_leagues c pending_leagues_league_type_check :: CHECK ((league_type = ANY (ARRAY['scheduled'::text, 'custom'::text])))
+pending_leagues f pending_leagues_creator_user_id_fkey :: FOREIGN KEY (creator_user_id) REFERENCES users(privy_user_id)
+pending_leagues p pending_leagues_pkey :: PRIMARY KEY (id)
+pending_pro_purchases f pending_pro_purchases_user_id_fkey :: FOREIGN KEY (user_id) REFERENCES users(privy_user_id) ON DELETE CASCADE
+pending_pro_purchases p pending_pro_purchases_pkey :: PRIMARY KEY (id)
+pro_purchases f pro_purchases_user_id_fkey :: FOREIGN KEY (user_id) REFERENCES users(privy_user_id) ON DELETE CASCADE
+pro_purchases p pro_purchases_pkey :: PRIMARY KEY (id)
+referral_credits c referral_credits_amount_usdt_check :: CHECK ((amount_usdt > 0))
+referral_credits c referral_credits_split_bps_check :: CHECK (((split_bps > 0) AND (split_bps <= 10000)))
+referral_credits f referral_credits_league_id_fkey :: FOREIGN KEY (league_id) REFERENCES leagues(id) ON DELETE CASCADE
+referral_credits f referral_credits_referee_user_id_fkey :: FOREIGN KEY (referee_user_id) REFERENCES users(privy_user_id) ON DELETE CASCADE
+referral_credits f referral_credits_referrer_user_id_fkey :: FOREIGN KEY (referrer_user_id) REFERENCES users(privy_user_id) ON DELETE CASCADE
+referral_credits p referral_credits_pkey :: PRIMARY KEY (id)
+referral_credits u referral_credits_league_id_referee_user_id_key :: UNIQUE (league_id, referee_user_id)
+users c users_no_self_referral :: CHECK (((referrer_user_id IS NULL) OR (referrer_user_id <> privy_user_id)))
+users c users_xp_nonneg :: CHECK ((xp >= (0)::numeric))
+users f users_referrer_user_id_fkey :: FOREIGN KEY (referrer_user_id) REFERENCES users(privy_user_id)
+users p users_pkey :: PRIMARY KEY (privy_user_id)
+vouchers f vouchers_privy_user_id_fkey :: FOREIGN KEY (privy_user_id) REFERENCES users(privy_user_id) ON DELETE CASCADE
+vouchers p vouchers_pkey :: PRIMARY KEY (id)

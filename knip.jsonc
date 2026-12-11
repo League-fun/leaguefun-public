@@ -1,0 +1,150 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+
+  // A stale entry pattern or a project glob that matches nothing is how this
+  // config quietly stops gating what it claims to. Knip reports both as hints;
+  // this makes them fail the run, so the config cannot rot into decoration.
+  "treatConfigHintsAsErrors": true,
+
+  // Knip's job here is DEAD WEIGHT: unused files, unused dependencies, unlisted
+  // or unresolved imports, and exports no caller reaches. It runs in
+  // dev/ci-local.sh and it is GREEN AT ZERO, so any finding is a real one —
+  // that is the whole contract, and it is why the first run's twelve findings
+  // were fixed rather than added to an ignore list.
+  //
+  // Run it by hand with `pnpm exec knip`. pnpm, not npx: npx would happily
+  // fetch a knip that is not the one in the lockfile.
+  //
+  // DEFAULT MODE, NOT `--production`. A test counts as a caller. That gates the
+  // thing worth gating — an export nothing of any kind reaches — while leaving
+  // code that exists to be proved by its tests alone. `--production` here would
+  // flag every test-only helper in packages/core and turn this into an ignore
+  // list, which is the failure mode that makes a gate worthless.
+
+  // The ONE suppression, and it is scoped twice over — to one file and to one
+  // issue type — rather than turned off globally.
+  //
+  // tests/src/client.ts is a shim that re-presents the retired `@dedraft/api-lib`
+  // surface on top of packages/core's client, ported verbatim so the existing
+  // test files did not have to be rewritten. apps/api/CLAUDE.md calls it "the
+  // executable contract for packages/core's client": carrying response types no
+  // current test names is the POINT of it, not an oversight, and un-exporting
+  // them would make the shim stop being a contract.
+  //
+  // Only `types` is suppressed. Unused VALUE exports, unlisted dependencies and
+  // unresolved imports in that file are still reported — those would be real.
+  "ignoreIssues": {
+    "apps/api/tests/src/client.ts": ["types"]
+  },
+
+  "workspaces": {
+    ".": {
+      // The root holds only tooling config; there is no TypeScript to analyse.
+      "entry": [],
+      "project": []
+    },
+
+    "apps/web": {
+      "entry": [
+        // index.html → main.tsx is inferred by knip's vite plugin, but these
+        // two are invisible to any import graph:
+        //
+        // Registered by URL at runtime, never imported — a service worker is
+        // fetched, not bundled. vite.config.ts splices it into the generated
+        // worker via workbox `importScripts`.
+        "public/push-sw.js",
+        // Custom vite plugins, imported by vite.config.ts, which knip's plugin
+        // reads — listed anyway because the manifest test imports them too and
+        // a silent change in plugin discovery should not silently un-gate them.
+        "vite/farcasterManifest.ts",
+        // The Cloudflare Pages Function that rewrites <head> with per-route
+        // Open Graph tags (functions/[[path]].ts, #139). Same reason as
+        // apps/admin's entry below: the platform calls it by FILE PATH, so no
+        // import reaches it, and without this line knip reports it — and the
+        // edge modules only it imports — as dead. An entry, not an ignore, so
+        // an orphan inside edge/ is still caught.
+        "functions/**/*.ts"
+      ]
+    },
+
+    "apps/admin": {
+      "entry": [
+        // The Cloudflare Pages Function that reverse-proxies /api/* to the Go
+        // API (docs/ADMIN_AUTH.md's same-origin requirement). Invisible to the
+        // import graph for the same reason as apps/web's push-sw.js above: its
+        // caller is the platform, which routes by FILE PATH — functions/api/
+        // [[path]].ts claims /api/*. Nothing in the SPA imports it, and nothing
+        // should.
+        //
+        // An entry, not an ignore: its own import of edge/apiProxy.ts is what
+        // keeps that module and its 21 tests reachable, so a future orphan in
+        // there is still reported.
+        "functions/**/*.ts"
+      ]
+    },
+    "packages/core": {},
+    "packages/ui": {},
+    "packages/tokens": {},
+
+    // Markdown content plus a small VitePress config/theme. No override
+    // needed: knip's own VitePress plugin already treats .vitepress/config.ts
+    // and .vitepress/theme/index.ts as entry points by convention (adding
+    // them here is flagged as a "redundant entry pattern" config hint, which
+    // treatConfigHintsAsErrors above turns into a failure).
+    "apps/docs": {},
+
+    // The Deno end-to-end suite. Knip CAN parse these files, so they are
+    // analysed rather than ignored — but it cannot discover their entry points,
+    // because they are run by `deno test`/`deno run` through deno.json tasks
+    // that knip does not read. Naming them here is what makes the suite's
+    // shared helpers (utils.ts, chain.ts, client.ts, env.ts, db.ts,
+    // contractConstants.ts) resolve as used, and what makes a genuinely
+    // orphaned helper in there show up.
+    //
+    // `deno test -A src/` claims every *_test.ts; the rest are the standalone
+    // scripts deno.json runs directly. No count in this sentence on purpose —
+    // it said "four" and this list is now five, which is a comment that has to
+    // be edited every time the list is, and eventually will not be.
+    "apps/api": {
+      "entry": [
+        "tests/src/*_test.ts",
+        "tests/src/reset_chain_state.ts",
+        // `deno task e2e` (deno.json): runs the reset, the parallel batch and
+        // the wallet-resolution file, always all three.
+        "tests/src/e2e_run.ts",
+        "tests/src/matchmaking.ts",
+        "tests/src/dev.ts",
+        // Not run by a human: dev/entrypoints/playseed.sh runs it on every boot.
+        "tests/src/playseed.ts",
+        "tests/print_voucher.ts"
+      ],
+      "project": ["tests/**/*.ts"],
+      // The suite's import map is deno.json, not package.json — `@std/*` and
+      // `@db/postgres` come from JSR and `ethers` through an `npm:` specifier.
+      // Knip resolves dependencies against package.json only, so it reports
+      // every one of these as unlisted. They are declared, just not where knip
+      // looks.
+      //
+      // Scoped to this workspace on purpose: the same names appearing
+      // undeclared anywhere else in the repo is still a finding.
+      "ignoreDependencies": ["@std/.*", "@db/postgres", "ethers"],
+      // Go, not TypeScript. `go` is invoked from package.json scripts and is a
+      // system binary, not an npm bin.
+      "ignoreBinaries": ["go"]
+    },
+
+    // Foundry. `forge` is a system binary; there is no TypeScript here.
+    "packages/contracts": {
+      "ignoreBinaries": ["forge"]
+    },
+
+    "packages/solana": {
+      // The local deployment shell invokes this Node entry by path. Keep its
+      // dependency graph checked even though no application imports it.
+      "entry": ["scripts/deploy-local.ts", "scripts/check-test-validator.mjs"],
+      // Binaries the pinned tools image supplies, not npm packages: the Solana
+      // CLI that deploys the program, and setsid for owned process groups.
+      "ignoreBinaries": ["solana", "setsid"]
+    }
+  }
+}

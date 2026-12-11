@@ -1,0 +1,30 @@
+{
+  "minimumGlibc": "2.39",
+  "rust": "1.91.1",
+  "rustup": "1.28.2",
+  "anchor": "1.2.0",
+  "solana": "4.1.2",
+  "cargoBuildSbf": "4.1.0",
+  "cargoAudit": "0.22.2",
+  "platformTools": "v1.54",
+  "x86_64": {
+    "triple": "x86_64-unknown-linux-gnu",
+    "rustupSha256": "20a06e644b0d9bd2fbdbfd52d42540bdde820ea7df86e92e533c073da0cdd43c",
+    "anchorSha256": "0c9c41a3292c281cc6eadb78d6e1c8224d8324a34b0736a89d640fd314db05b7",
+    "solanaSha256": "5991d027a686eb419a709a479178b33eb83501e8a2bfbf599a81a286bfcbf770",
+    "platformToolsSha256": "fcc41631c7f77561bf5412218bf297501dccf0305ea280f338f0ace2aab9f31e"
+  },
+  "aarch64": {
+    "triple": "aarch64-unknown-linux-gnu",
+    "rustupSha256": "e3853c5a252fca15252d07cb23a1bdd9377a8c6f3efa01531109281ae47f841c",
+    "platformToolsSha256": "f62812dd96b6b1c8e0e2cf677146912c58c83e95d762c30e89230d669f9c2e6a"
+  },
+  "source": {
+    "anchorRepository": "otter-sec/anchor",
+    "anchorCommit": "84a63f9f7112b23581816436fbcf3f6c515779f9",
+    "anchorRust": "1.98.1",
+    "solanaRepository": "anza-xyz/agave",
+    "solanaCommit": "182084b82aae88b1b0731540f63bf7416f27773a",
+    "solanaRust": "1.95.0"
+  }
+}

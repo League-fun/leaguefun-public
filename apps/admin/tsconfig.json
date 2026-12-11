@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "forceConsistentCasingInFileNames": true,
+    "types": ["vite/client"],
+    // @leaguefun/core's relative imports carry a .ts extension (Node-loadable
+    // with no build step); typechecking its source through the workspace
+    // link needs this flag too. Safe only because noEmit is set above.
+    "allowImportingTsExtensions": true
+  },
+  "include": ["src", "edge", "functions", "vite.config.ts"]
+}

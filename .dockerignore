@@ -1,0 +1,45 @@
+# What NOT to send to the docker daemon as build context.
+#
+# dev/Dockerfile's context is the repo root, and without this file every build
+# ships the whole tree — .git included — to the daemon. That is slow everywhere
+# and pathological in one specific place: dev/e2e.sh and dev/e2e-web.sh run
+# `docker compose up --build` from INSIDE a container, so the context is
+# streamed over the docker socket on every boot. Measured 2026-08-21: 188MB and
+# still climbing, with the boot timing out before a single service started.
+#
+# The image needs only its copied toolchain inputs and wrapper. These exclusions
+# are deliberately aggressive.
+.git
+.github
+node_modules
+**/node_modules
+.pnpm-store
+
+# Generated at runtime, bind-mounted back in, or rebuilt inside the container.
+dev/.state
+dev/.soak
+coverage
+**/coverage
+dist
+**/dist
+out
+**/out
+cache
+**/cache
+apps/api/pkg/gateway/gateway.go
+apps/api/pkg/gateway/erc20.go
+packages/contracts/out
+packages/contracts/cache
+apps/web/test-results
+apps/web/playwright-report
+**/.turbo
+**/target
+**/test-ledger
+
+# Local secrets and editor noise — never in an image layer.
+**/.env
+**/.env.*
+!**/.env.example
+.vscode
+.idea
+**/*.log

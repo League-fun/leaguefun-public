@@ -1,0 +1,283 @@
+@import "tailwindcss";
+@import "./fonts.css";
+@import "@leaguefun/tokens/theme.css";
+
+/* Tailwind must scan the shared UI primitives for utility candidates. */
+@source "../../../packages/ui/src";
+
+:root {
+  /* Published so the layout can reserve space for the fixed mobile tab bar
+     and the toaster can sit above it, instead of three files hardcoding the
+     same number. Zero at >=768px, where the bar is replaced by a side rail. */
+  --lf-tabbar-height: 3.5rem;
+
+  /* The fixed header's own content height, published for the same reason as
+     `--lf-tabbar-height`: `Layout`, its `main` padding and `--lf-sticky-top`
+     below all have to agree on one number. Production's 85px reads as an
+     oversized bar around the logo on a phone. 64px below `sm` keeps the bar
+     proportioned to what it holds: measured at 390px, the 34px wordmark
+     (`Wordmark`) and the 44px touch targets beside it both sit inside the
+     bar, the tightest of them with 20px of bar to spare. */
+  --lf-header-h: 64px;
+
+  /* The safe area, as variables rather than raw env() at each call site.
+     Same values on the web — but inside a Farcaster mini app the page is an
+     iframe, where env(safe-area-inset-*) is always 0 no matter how much notch
+     or host chrome is really there. The only source for the real numbers is
+     sdk.context, and src/host/miniapp.ts overrides these four variables from
+     it on the root element. Every fixed element then moves without knowing a
+     mini app exists. */
+  --lf-safe-top: env(safe-area-inset-top, 0px);
+  /*
+   * Where a sticky control inside a scrolling page has to stop, so it clears
+   * the fixed app header (Layout's
+   * `h-[calc(var(--lf-header-h)+var(--lf-safe-top))]`).
+   *
+   * A variable rather than that expression written at the call site, because
+   * the same component renders in two presentations with different chrome
+   * above it: a routed page under this header, and the desktop Overlay, whose
+   * scrollport begins below its own close-button row. `Overlay` overrides this
+   * to 0 for its own scrollport; everywhere else inherits the header height.
+   */
+  --lf-sticky-top: calc(var(--lf-header-h) + var(--lf-safe-top));
+  --lf-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --lf-safe-left: env(safe-area-inset-left, 0px);
+  --lf-safe-right: env(safe-area-inset-right, 0px);
+
+  /* Motion recipes, consumed as `animate-(--lf-anim-*)`. One place for the
+     durations and curves, so a sheet, a page and a slot cannot each pick a
+     different one. Every recipe fills BACKWARDS, never forwards: a finished
+     animation must leave no transform behind, because a lingering
+     `translate(0)` still makes its element the containing block for every
+     `position: fixed` descendant. None of them scales an element below its
+     resting size — the browser suite measures touch targets the instant a
+     dialog is visible, mid-animation included. */
+  --lf-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --lf-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --lf-anim-fade-in: lf-fade-in 220ms ease-out backwards;
+  --lf-anim-rise-in: lf-rise-in 240ms var(--lf-ease-out) backwards;
+  --lf-anim-sheet-up: lf-sheet-up 280ms var(--lf-ease-out) backwards;
+  --lf-anim-slide-in-right: lf-slide-in-right 280ms var(--lf-ease-out) backwards;
+  --lf-anim-pop: lf-pop 280ms var(--lf-ease-spring) backwards;
+  --lf-anim-shimmer: lf-shimmer 1.8s ease-in-out infinite;
+  /* The leagues page. A live dot breathes, the hero cover drifts, a hex
+     CTA's sheen crosses it, and the ambient halo behind a CTA breathes.
+     None of them moves a control: each runs on a decorative layer.
+     The drift and the breathe never stop, so they tick in steps. Under the
+     glass panes a smooth tick redraws the screen at the display rate: on a
+     120 Hz Seeker the GPU stayed half busy on an idle page. Each step moves
+     the cover by about 0.2px (docs/DECISIONS.md, 2026-12-08). */
+  --lf-anim-ping: lf-ping 1.8s var(--lf-ease-out) infinite;
+  --lf-anim-drift: lf-drift 22s steps(132) infinite alternate;
+  --lf-anim-sheen: lf-sheen 900ms var(--lf-ease-out) backwards;
+  --lf-anim-breathe: lf-breathe 3.2s steps(24) infinite;
+  /* The landing page. A block rises in once when it enters the viewport
+     (`Reveal`), and a chart's bar grows from its start. Both are slower than
+     the app's recipes: a reader scrolls a pitch, and does not wait on it. */
+  --lf-anim-reveal: lf-reveal 620ms var(--lf-ease-out) backwards;
+  --lf-anim-grow-x: lf-grow-x 900ms var(--lf-ease-out) backwards;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --lf-tabbar-height: 0rem;
+    --lf-header-h: 85px;
+  }
+}
+
+html {
+  /* iOS Safari shrinks text in landscape without this. */
+  -webkit-text-size-adjust: 100%;
+  /* The platform's grey flash on every tap. Buttons carry their own press
+     state (`Button`, the tab bar), so the flash only ever fought it. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: var(--lf-bg);
+  color: var(--lf-text);
+  font-family: var(--lf-font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* A fixed bottom bar plus rubber-band scrolling lets the page slide out
+     from under it on iOS; this keeps the ground painted. */
+  overscroll-behavior-y: none;
+}
+
+/* A tap on a control fires at once. Without this, mobile browsers hold every
+   tap for up to 300ms to rule out a double-tap zoom. Pinch-zoom stays. */
+a,
+button,
+input,
+select,
+textarea,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+/* A ring that leaves a live dot. The dot itself stays put. */
+@keyframes lf-ping {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+/* Upward only, like lf-pop: the cover never shows its own edge. */
+@keyframes lf-drift {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.07) translate(-1%, -1%);
+  }
+}
+@keyframes lf-sheen {
+  from {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  to {
+    transform: translateX(320%) skewX(-18deg);
+  }
+}
+@keyframes lf-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes lf-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes lf-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+/* The bar's own box keeps its width, so the track never reflows. */
+@keyframes lf-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Opacity and a short lift, never a scale: see the recipe note above. */
+@keyframes lf-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes lf-sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@keyframes lf-slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+
+/* Overshoots upward only, so a 44px control never measures under 44px. */
+@keyframes lf-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* A sheen sweeping a skeleton; the block itself stays put. */
+@keyframes lf-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* No horizontal scroll at any width. The layout is built to fit 320px, so a
+   sideways scrollbar means something overflowed — this contains the damage
+   without hiding the vertical scrollbar too.
+
+   This MUST be on html as well as body. With it on body alone, the html
+   element still grows and scrolls: measured 379px wide in a 375px viewport,
+   because the dashboard's edge-to-edge filter row uses a negative margin
+   (-mx-4) to bleed past its padded container. v1 set width/max-width/
+   overflow-x on both elements for exactly this reason.
+
+   `clip`, NOT `hidden`. `hidden` turns body into a scroll container, which
+   silently kills `position: sticky` for every descendant app-wide (measured:
+   a sticky panel sat at top:-9 after scrolling — see DraftPage's history).
+   `clip` forbids the overflow without creating a scroll container, so sticky
+   engages against the viewport again. */
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+/* A glass pane inside another glass pane does not blur again. Its backdrop
+   is the outer pane, which is already blurred, so the second blur changes
+   no pixel by more than 4 of 255. It cost the GPU enough to drop 17% of the
+   profile page's scroll frames on a Seeker (docs/DECISIONS.md, 2026-12-09).
+   A positioned pane, such as a popover, can leave its parent's box, so it
+   keeps its own blur. A dialog keeps its blur too: a dialog inside the draft
+   Overlay is not portalled, and its backdrop is the unblurred draft under a
+   light scrim. The build adds the -webkit- copy. A hand-written copy makes it
+   drop the standard property instead. */
+.backdrop-blur-glass
+  .backdrop-blur-glass:not(.absolute):not(.fixed):not(.sticky):not(
+    [role="dialog"]
+  ) {
+  backdrop-filter: none;
+}
+
+/* The landing page's backers band. The row renders its list twice and slides
+   by half its own width, so the loop point is invisible. Referenced from
+   HomePage via `animate-[lf-marquee_40s_linear_infinite]`. */
+@keyframes lf-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* The canonical reduced-motion reset. !important is required here and only
+   here: it has to beat utility classes and inline animation declarations
+   anywhere in the tree, which is the whole point of honouring the user's OS
+   setting. */
+@media (prefers-reduced-motion: reduce) {
+  /* biome-ignore-start lint/complexity/noImportantStyles: overriding every
+     animation in the tree is the intent — see the note above. */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  /* biome-ignore-end lint/complexity/noImportantStyles: end of reset. */
+}

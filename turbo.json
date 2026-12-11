@@ -1,0 +1,94 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  // biome.json lives at the repo root and governs `biome check .` for every
+  // package (apps/web, apps/admin, apps/docs, packages/core, packages/ui,
+  // packages/tokens — see its files.includes). It sits outside every
+  // package's own directory, so without this it is invisible to a package's
+  // default task hash: CI's turbo cache (added 2026-09-03) could then replay
+  // a stale PASS for a package whose lint config just changed. The lockfile
+  // is already covered — Turborepo includes it in the global hash by default.
+  //
+  // .nvmrc is the second one of these (review on #134, missed in the first
+  // pass): CI's setup-node reads node-version-file: .nvmrc and runs every
+  // package's check under it, but bumping .nvmrc alone touches no file this
+  // hash otherwise sees — root package.json's engines constraint is
+  // open-ended (">=24.15.0"), so a Node bump doesn't have to touch it. Same
+  // failure shape as biome.json: a stale-cached PASS that was never actually
+  // run on the Node version being shipped.
+  //
+  // The three Sentry files are inputs of the provisioning tests in
+  // apps/api/scheduler. They are outside that package, so a change to one of
+  // them alone would replay a cached PASS.
+  //
+  // apps/web/vite/wellKnown.test.ts reads the docs policy page, SECURITY.md,
+  // the docs llms.txt and the Solana mainnet deployment. Same reason.
+  //
+  // apps/web/vite/androidAssetLinks.test.ts reads the Android app's package,
+  // host and version. apps/android is not a workspace package. Same reason.
+  "globalDependencies": [
+    "biome.json",
+    ".nvmrc",
+    "deploy/sentry/provision.sh",
+    "deploy/sentry/README.md",
+    ".github/workflows/provision-sentry.yml",
+    "dev/solana-toolchain.json",
+    "dev/install-solana-toolchain.sh",
+    "dev/solana-js-dependencies-test.cjs",
+    "fixtures/deployment-identity-v1/**",
+    "fixtures/solana-instruction-layouts.json",
+    "packages/contracts/deployments/base-mainnet.json",
+    "packages/contracts/deployments/base-sepolia.json",
+    "packages/solana/deployments/mainnet-cluster.json",
+    "SECURITY.md",
+    "apps/docs/security.md",
+    "apps/docs/public/llms.txt",
+    "apps/android/twa-manifest.json",
+    "apps/android/app/build.gradle"
+  ],
+  // Turbo's default strict env mode drops these. Go then falls back to
+  // ~/go/pkg/mod, not the leaguefun-go-mod volume, and downloads every module
+  // on each run. GOTOOLCHAIN=local stops a silent toolchain download.
+  // Pass-through values are not hashed. dev/go-env-turbo-test.sh guards this.
+  "globalPassThroughEnv": [
+    "GOPATH",
+    "GOMODCACHE",
+    "GOCACHE",
+    "GOTOOLCHAIN"
+  ],
+  "tasks": {
+    "check": {
+      "dependsOn": [
+        "^check"
+      ]
+    },
+    "test": {
+      "dependsOn": [
+        "^build"
+      ]
+    },
+    "build": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        "dist/**",
+        "out/**",
+        "target/deploy/*.so",
+        "target/idl/**",
+        "target/types/**"
+      ]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "test:cov": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        "coverage/**"
+      ]
+    }
+  }
+}

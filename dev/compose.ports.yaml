@@ -1,0 +1,32 @@
+# The stack's published ports — a human's window onto it, and nothing else's.
+#
+# dev/up.sh adds this file (`-f dev/compose.ports.yaml`) unless LF_STACK_PUBLISH=0,
+# which is what the e2e scripts set: a gate stack is reached from the tools
+# container over the compose network (dev/lib/container.sh forwards each
+# service onto that container's own loopback, so the suites' hard-coded
+# 127.0.0.1 addresses stay true), and a published port is the one resource two
+# stacks on one machine cannot share. Keeping the ports out of dev/compose.yaml
+# is what lets two worktrees sign off at the same time (issue #184).
+#
+# Every port binds 127.0.0.1: the dev servers have no auth, so the LAN must not reach them.
+#
+# The numbers are the ones every doc and script names; do not move them here
+# without moving them there.
+services:
+  chain:
+    ports: ["127.0.0.1:8545:8545"]
+  solana:
+    ports: ["127.0.0.1:8899:8899", "127.0.0.1:8900:8900"]
+  db:
+    # 127.0.0.1 only, upstream's deliberate choice.
+    ports: ["127.0.0.1:5432:5432"]
+  api:
+    ports: ["127.0.0.1:8080:8080"]
+  scheduler:
+    ports: ["127.0.0.1:8081:8081"]
+  web:
+    ports: ["127.0.0.1:5173:5173"]
+  admin:
+    ports: ["127.0.0.1:5174:5174"]
+  docs:
+    ports: ["127.0.0.1:5175:5175"]

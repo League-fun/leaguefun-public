@@ -1,0 +1,47 @@
+# Compiler settings MUST match the deployed mainnet artifact (leaguefun-web3
+# hardhat.config.ts + foundry.toml): solc 0.8.24, optimizer on with 2000 runs,
+# viaIR, and the `paris` EVM target Hardhat compiles 0.8.24 to.
+[profile.default]
+src = "src"
+test = "test"
+script = "script"
+out = "out"
+libs = ["lib"]
+solc_version = "0.8.24"
+evm_version = "paris"
+optimizer = true
+optimizer_runs = 2000
+via_ir = true
+# Always emit solc's storageLayout into the build artifact. forge includes it by
+# default, but a restricted build (e.g. slither/crytic-compile's `forge build
+# --skip …`) can clobber out/ with an artifact that omits it; pinning it here
+# keeps out/Gateway.sol/Gateway.json's storageLayout present no matter who ran
+# the last build, so test/StorageLayout.t.sol is never flaky on build order.
+# (The gate points slither, coverage and the local deploy at
+# their own out/ and cache/ subdirectories via FOUNDRY_OUT / FOUNDRY_CACHE_PATH,
+# so nothing else rewrites out/ any more; this stays as the belt.)
+extra_output = ["storageLayout"]
+# deployments: invariant/ops scripts read-write layout snapshots here.
+# out (read-only): the StorageLayout regression test reads the compiled
+# storageLayout straight from the build artifact — the in-suite twin of
+# script/ops/check-layout.sh, which reads the same data via `forge inspect`.
+fs_permissions = [
+    { access = "read-write", path = "./deployments" },
+    { access = "read", path = "./out" },
+]
+
+# Stateful invariant campaign (mirrors upstream leaguefun-web3): for each
+# invariant_* function, run `runs` independent sequences of `depth` random
+# handler calls, asserting every invariant after each call. fail_on_revert =
+# false because the handler deliberately no-ops on ineligible inputs rather
+# than reverting; the invariants are what matter.
+[invariant]
+runs = 64
+depth = 32
+fail_on_revert = false
+call_override = false
+shrink_run_limit = 5000
+
+# Stateless fuzz tests (testFuzz_*).
+[fuzz]
+runs = 256

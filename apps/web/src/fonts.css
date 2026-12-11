@@ -1,0 +1,38 @@
+/*
+ * Self-hosted brand faces.
+ *
+ * Both are VARIABLE fonts, latin subset only: two files cover every weight the
+ * app uses, which is why the whole type system costs ~60KB. Self-hosted rather
+ * than loaded from Google Fonts for three reasons — the service worker can
+ * precache them so an installed PWA renders correctly offline on first paint,
+ * there is no third-party request on the critical path, and no round trip to
+ * a CDN before text can render.
+ *
+ * `font-display: swap` shows fallback text immediately; the fallback chain in
+ * @leaguefun/tokens is ordered so that swap is barely perceptible.
+ *
+ * `public/fonts/og/` is a SECOND copy of the same two faces and is deliberately
+ * not declared here: static single-weight WOFF instances (Unbounded 700, Space
+ * Grotesk 500, plus their OFL notice) that only the edge league-image renderer
+ * reads — satori parses WOFF and cannot parse woff2, so the variable files
+ * above are unusable to it while remaining the only ones the PAGE ever loads.
+ * `.woff` is not in the PWA's `globPatterns` (vite.config.ts), so nothing
+ * precaches them either: they are fetched by the Pages Function inside
+ * Cloudflare, never by a visitor's browser.
+ */
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("/fonts/space-grotesk-latin-var.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Unbounded";
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("/fonts/unbounded-latin-var.woff2") format("woff2");
+}

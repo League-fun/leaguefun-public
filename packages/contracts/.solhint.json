@@ -1,0 +1,14 @@
+{
+  "rules": {
+    "compiler-version": ["warn", "^0.8.24"],
+    "func-visibility": ["warn", { "ignoreConstructors": true }],
+    "avoid-tx-origin": "warn",
+    "reentrancy": "warn",
+    "not-rely-on-time": "off",
+    "avoid-low-level-calls": "off",
+    "no-inline-assembly": "off",
+    "no-empty-blocks": "off",
+    "max-line-length": ["warn", 120],
+    "no-unused-vars": "warn"
+  }
+}

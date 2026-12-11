@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210" height="132" viewBox="0 0 210 132" fill="none">
+  <title>PRO badge</title>
+  <g filter="url(#filter0_d_procongrats)">
+    <g filter="url(#filter1_i_procongrats)">
+      <path d="M47.1991 30H162.801L180 65.8259L162.801 102H47.1991L30 67.1233L47.1991 30Z" fill="url(#paint0_radial_procongrats)"/>
+    </g>
+    <g filter="url(#filter2_i_procongrats)">
+      <path d="M180 65.8271L162.8 102H47.2002L30 67.1221L47.2002 30H162.8L180 65.8271ZM36.6475 67.04L50.9297 96H159.012L173.35 65.8359L159.026 36H51.0322L36.6475 67.04Z" fill="url(#paint1_linear_procongrats)"/>
+    </g>
+    <path d="M130.78 78.5792C127.948 78.5792 125.46 78.0537 123.316 77.0028C121.192 75.9518 119.541 74.4827 118.361 72.5952C117.182 70.7078 116.592 68.5094 116.592 66C116.592 63.4907 117.182 61.2922 118.361 59.4048C119.541 57.5174 121.192 56.0483 123.316 54.9973C125.46 53.9464 127.948 53.4209 130.78 53.4209C133.611 53.4209 136.088 53.9464 138.211 54.9973C140.356 56.0483 142.018 57.5174 143.198 59.4048C144.399 61.2922 144.999 63.4907 144.999 66C144.999 68.5094 144.399 70.7078 143.198 72.5952C142.018 74.4827 140.356 75.9518 138.211 77.0028C136.088 78.0537 133.611 78.5792 130.78 78.5792ZM130.78 73.1422C132.452 73.1422 133.889 72.8633 135.091 72.3057C136.292 71.7266 137.214 70.9009 137.857 69.8285C138.522 68.7561 138.855 67.4799 138.855 66C138.855 64.5201 138.522 63.244 137.857 62.1716C137.214 61.0992 136.292 60.2842 135.091 59.7266C133.889 59.1475 132.452 58.8579 130.78 58.8579C129.128 58.8579 127.702 59.1475 126.501 59.7266C125.3 60.2842 124.367 61.0992 123.702 62.1716C123.037 63.244 122.704 64.5201 122.704 66C122.704 67.4799 123.037 68.7561 123.702 69.8285C124.367 70.9009 125.3 71.7266 126.501 72.3057C127.702 72.8633 129.128 73.1422 130.78 73.1422Z" fill="#1E003A"/>
+    <path d="M95.1032 64.5525H104.143C105.28 64.5525 106.181 64.2951 106.846 63.7803C107.511 63.2441 107.843 62.5042 107.843 61.5605C107.843 60.6168 107.511 59.8876 106.846 59.3728C106.181 58.8366 105.28 58.5685 104.143 58.5685H94.2345L96.9691 55.5765V78.0646H90.8887V53.9358H104.948C106.749 53.9358 108.326 54.2575 109.677 54.9009C111.028 55.5444 112.079 56.4345 112.83 57.5712C113.58 58.7079 113.956 60.0377 113.956 61.5605C113.956 63.0618 113.58 64.3809 112.83 65.5176C112.079 66.6543 111.028 67.5444 109.677 68.1879C108.326 68.8099 106.749 69.1208 104.948 69.1208H95.1032V64.5525ZM98.996 66.7723H105.849L114.728 78.0646H107.682L98.996 66.7723Z" fill="#1E003A"/>
+    <path d="M78.3513 53.9358C80.3245 53.9358 82.0188 54.279 83.4344 54.9653C84.8714 55.6302 85.9652 56.5739 86.7159 57.7964C87.488 59.0189 87.8741 60.4452 87.8741 62.0752C87.8741 63.7053 87.488 65.1316 86.7159 66.3541C85.9652 67.5766 84.8714 68.531 83.4344 69.2174C82.0188 69.8822 80.3245 70.2147 78.3513 70.2147H67.7989V65.2924H78.0296C79.1877 65.2924 80.0993 65.0136 80.7641 64.4559C81.429 63.8769 81.7615 63.0833 81.7615 62.0752C81.7615 61.0672 81.429 60.2843 80.7641 59.7267C80.0993 59.1476 79.1877 58.8581 78.0296 58.8581H68.3459L71.0805 56.027V78.0646H65V53.9358H78.3513Z" fill="#1E003A"/>
+  </g>
+  <path d="M180 65.8271L162.8 102H47.2002L30 67.1221L47.2002 30H162.8L180 65.8271ZM36.6475 67.04L50.9297 96H159.012L173.35 65.8359L159.026 36H51.0322L36.6475 67.04Z" fill="url(#paint2_linear_procongrats)"/>
+  <defs>
+    <filter id="filter0_d_procongrats" x="0" y="0" width="210" height="132" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+      <feOffset/>
+      <feGaussianBlur stdDeviation="15"/>
+      <feComposite in2="hardAlpha" operator="out"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.552941 0 0 0 0 0.898039 0 0 0 0 0.160784 0 0 0 0.6 0"/>
+      <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_pro"/>
+      <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_pro" result="shape"/>
+    </filter>
+    <filter id="filter1_i_procongrats" x="30" y="30" width="150" height="72" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+      <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+      <feOffset/>
+      <feGaussianBlur stdDeviation="6"/>
+      <feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.5 0"/>
+      <feBlend mode="normal" in2="shape" result="effect1_innerShadow_pro1"/>
+    </filter>
+    <filter id="filter2_i_procongrats" x="30" y="30" width="150" height="72" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+      <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+      <feOffset/>
+      <feGaussianBlur stdDeviation="6"/>
+      <feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.5 0"/>
+      <feBlend mode="normal" in2="shape" result="effect1_innerShadow_pro2"/>
+    </filter>
+    <radialGradient id="paint0_radial_procongrats" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(108.551 11.2776) rotate(90) scale(144.213 102.827)">
+      <stop offset="0.15" stop-color="#CFFF99"/>
+      <stop offset="0.8" stop-color="#8DE529"/>
+    </radialGradient>
+    <linearGradient id="paint1_linear_procongrats" x1="105" y1="27" x2="105" y2="102" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#548B14"/>
+      <stop offset="0.418269" stop-color="#8DE529"/>
+      <stop offset="0.524038" stop-color="#C4FF81"/>
+      <stop offset="0.610577" stop-color="#8DE529"/>
+      <stop offset="1" stop-color="#548B14"/>
+    </linearGradient>
+    <linearGradient id="paint2_linear_procongrats" x1="105" y1="27" x2="105" y2="102" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#548B14"/>
+      <stop offset="0.418269" stop-color="#8DE529"/>
+      <stop offset="0.524038" stop-color="#C4FF81"/>
+      <stop offset="0.610577" stop-color="#8DE529"/>
+      <stop offset="1" stop-color="#548B14"/>
+    </linearGradient>
+  </defs>
+</svg>

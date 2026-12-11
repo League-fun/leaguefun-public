@@ -1,0 +1,336 @@
+# Non-secret app + scheduler-tuning configuration template (issue #228) —
+# app config and scheduler tuning merged into a single file, grouped one
+# level deep by concern.
+#
+# config/config.yaml is untracked (gitignored + dockerignored) and delivered
+# fresh per server, exactly like config/secrets.yaml already is for secrets
+# — just for non-secret data. The repo ships one shared Docker image to
+# every server (Dockerfile's `COPY . .`), so baking a single tracked
+# config.yaml into that image would mean every environment's values (e.g.
+# the real Base mainnet contract address) ship inside every other
+# environment's running container, unused but present on disk. Each server
+# instead holds its own copy of config/config.yaml with only its own values
+# — this file is the only tracked artifact, a template for standing up a new
+# environment. Copy it to config/config.yaml and fill in the real values for
+# that one server.
+#
+# The groups describe concerns, not environments. The file already describes
+# the one environment where it is installed.
+
+contract:
+  gateway_contract_address: ""   # update after each deploy on this server
+  # RETIRED Gateway proxy addresses for THIS server, newest-retired first (issue #301).
+  # Leave empty ([] or absent) unless this server has actually SWAPPED its proxy —
+  # a UUPS *upgrade* keeps the same address and needs no entry here.
+  #
+  # Why it matters: `_claimables` lives in the proxy's storage, so a swap resets every
+  # on-chain claimable to zero while league_rewards keeps its (correct) debt rows. Declaring
+  # the retired address lets the scheduler (a) recognise pre-swap reward rows and report them
+  # as ONE aggregate WARN instead of a per-wallet money-correctness ERROR every 30 minutes,
+  # and (b) keep ingesting Claimed/ReferralClaimed from the old proxy so users who withdraw
+  # stranded funds are still settled in the DB. Same-proxy drift stays a loud per-wallet ERROR.
+  #
+  # No real addresses are shipped here on purpose: the lineage is per-server deployment
+  # history. Listing the CURRENT gateway_contract_address, or a malformed address, panics at
+  # boot (it would silently mute the drift alarm).
+  previous_gateway_addresses: []
+  #  - "0x0000000000000000000000000000000000000000"   # example only — replace with this server's retired proxy
+  gateway_address: ""            # alias of gateway_contract_address, used by the deno test suite
+  token_address: ""              # ERC-20 payment token address, not read by Go (contract resolves it on-chain)
+  gateway_chain_id: ""           # 31337 (local Hardhat), 84532 (Base Sepolia), 8453 (Base mainnet)
+  gateway_token_decimals: 6      # ERC-20 payment token decimals (6 for USDT/USDC)
+  gateway_voucher_validity_seconds: 300   # how long a signed voucher stays valid; local/testnet run higher (Hardhat block timestamps drift)
+
+leagues:
+  # Round cadence for a league that carries none of its own: a custom league,
+  # or one older than leagues.round_duration_ns. A SCHEDULED league reads its
+  # own schedule's round_duration_ns instead, so this never applies to one.
+  #
+  # Everything else a scheduled league needs is a column on scheduled_jobs,
+  # owned by the operator through the admin panel: the calendar, the enrollment
+  # and league windows, the round cadence, the entry fee, the sponsor seed, the
+  # prize ladder and the coin pool. See docs/SCHEDULED-LEAGUES.md.
+  matchmaking_interval: 12h
+
+privy:
+  app_id: "REPLACE_ME"       # public identifier from the Privy dashboard
+  client_id: "REPLACE_ME"    # public identifier from the Privy dashboard
+
+reporter:
+  launch_date: "2026-10-01"
+  cloudflare_account_id: ""
+  cloudflare_site_tag: ""
+  cloudflare_host: ""
+  interval: 1h
+  request_poll_interval: 1m
+  # The most blocks in one Base eth_getLogs request. Absent or 0 keeps 432000.
+  base_log_range: 432000
+
+# Postgres connection limits for each service. An absent or zero value keeps
+# the default shown here. The sum must fit under Postgres's max_connections
+# (100 when the db service sets none); `go test ./pkg/config` checks it.
+# database:
+#   pool:
+#     api:       { max_open: 30, max_idle: 10, max_lifetime: 30m }
+#     scheduler: { max_open: 25, max_idle: 5,  max_lifetime: 30m }
+#     reporter:  { max_open: 4,  max_idle: 2,  max_lifetime: 30m }
+
+# Dev/mock affordances. These are gated by APP_ENV, not this file: issue #235
+# made the guard FAIL-CLOSED, so APP_ENV resolves to production-strict for every
+# value except the exact dev allowlist {"development","dev","local","test"}. An
+# UNSET APP_ENV now means production-strict — the api/scheduler will REFUSE TO
+# BOOT if either key below is set (or if test_verification_key / the mock nonce
+# are set). Set APP_ENV to an exact dev value to run these locally.
+dev:
+  dev_api: false                  # MUST be false unless APP_ENV is a dev value — hard-guard (#165/#235) panics otherwise
+  # coingecko_base_url replaces the CoinGecko host that coingecko.plan selects,
+  # so both services fetch prices and validate coins from somewhere else. It
+  # exists for ONE reason: dev/up.sh points it at the canned /coins/markets the
+  # scheduler dev API serves, which is what makes the e2e suite hermetic
+  # instead of dependent on a third party's rate limiter.
+  #
+  # Leave it UNSET here and everywhere real. It is guarded exactly like dev_api
+  # — set under a production-resolving APP_ENV, the api and scheduler both
+  # refuse to boot — because a host that answers /coins/markets is a host that
+  # decides every league's scores and therefore every prize.
+  # coingecko_base_url: "http://127.0.0.1:8081/coingecko"
+  # scheduler_cadence shortens how often the scheduler pays out, for the local
+  # stack only. Each empty field keeps production's value: completion 10m,
+  # refund_loop 30s, solana_loop 10s, offsite 1m, max_backoff 5m. Guarded like
+  # dev_api: a production boot with any field set refuses to start.
+  # scheduler_cadence:
+  #   completion: 15s
+
+features:
+  # wallet_resolution_dry_run: false  # true: the scheduler's wallet backfill reports what it would resolve and writes nothing
+
+rate_limit:                       # token-bucket rate limits on sensitive routes (issue #236)
+  # trusted_proxies: CIDR(s) of a fronting CDN / reverse proxy (e.g. Cloudflare)
+  # this server actually sits behind. Empty (default) trusts NO proxy, so
+  # c.ClientIP() is the direct socket peer and X-Forwarded-For cannot spoof the
+  # per-IP key. Only add entries if the API is genuinely behind a proxy —
+  # otherwise every request collapses to the proxy IP and per-IP limiting
+  # becomes global.
+  trusted_proxies: []
+  # Each rpm/burst below: omit or 0 → built-in default (shown); positive → used
+  # as-is; -1 → that limiter DISABLED (local E2E / load runs only, never prod).
+  per_ip_rpm: 120                 # pre-auth, per client IP — loose coarse flood cap
+  per_ip_burst: 60
+  sensitive_per_user_rpm: 30      # post-auth, per user — register/join/pro-purchase/create
+  sensitive_per_user_burst: 10
+  # bycode_per_user_{rpm,burst}: the tightest bucket in this file, and the
+  # primary defense against private-league entry-code enumeration (#237).
+  # Entry codes match ^[A-Z]{4}[0-9]{2}$: 26^4 * 10^2 = 45,697,600 (~45.7M)
+  # possible codes, and the code is the ENTIRE access gate for both
+  # GET /leagues/by-code/:code and the join-gate on POST /leagues/{id}/join —
+  # there is no secondary check (#237's phase-1 scope keeps the wire format,
+  # so widening the keyspace itself is a separate, coordinated change).
+  #
+  # Keyspace math behind the 10 rpm/burst 5 default: at a sustained 10
+  # requests/minute (the steady-state rate once the burst-5 head start is
+  # spent), one authenticated account can make 10*60*24 = 14,400 guesses/day.
+  # An attacker isn't limited to guessing one specific target code, though —
+  # any currently-open custom league's code is a "win" (it grants join
+  # eligibility to that league). Assuming on the order of ~100 custom
+  # leagues have open enrollment at any given moment, the expected number of
+  # guesses before landing on SOME valid code is keyspace / open_leagues ~=
+  # 45,697,600 / 100 ~= 457,000, i.e. ~32 days of nonstop guessing from a
+  # single account (457,000 / 14,400 ~= 31.7). That's a real, auditable
+  # floor rather than "unlimited" — the correct-guess event also produces a
+  # DB row + a joined league, so a sustained 32-day attempt is a detectable,
+  # slow-motion event, not a silent one. If the number of concurrently-open
+  # custom leagues grows well past ~100, revisit this budget (or, better,
+  # move to phase-2 server-generated high-entropy codes — see #237).
+  #
+  # Tightening further trades off power users who legitimately administer
+  # many private leagues at once (each by-code lookup, e.g. when re-sharing
+  # a code, spends from the same per-user bucket) — 10 rpm/burst 5 was
+  # chosen to comfortably clear that use case while still bounding
+  # enumeration to the "weeks" timescale above. Revisit if support tickets
+  # show it's too tight for admins of many leagues.
+  bycode_per_user_rpm: 10         # post-auth, per user — GET /leagues/by-code/:code (tightest; #237)
+  bycode_per_user_burst: 5
+
+cors:
+  # CORS origin allowlist. Required operational config in every environment,
+  # including production — an empty list refuses to boot under APP_ENV=production
+  # (api/main.go) and prints a loud warning otherwise. A `*` label matches exactly
+  # one non-empty path/subdomain segment and never spans '.' or '/' (see
+  # api/middleware/cors.go), so it cannot be satisfied by an attacker-controlled
+  # host via subdomain or path tricks.
+  allowed_origins:
+    - "https://league.fun"
+    - "https://www.league.fun"
+    # - "http://localhost:*"                        # local dev only — matches any localhost port
+
+coingecko:
+  # Which CoinGecko tier the `coingecko_api_key` in secrets.yaml belongs to.
+  # demo -> https://api.coingecko.com/api/v3      + x-cg-demo-api-key  (free, ~30 req/min)
+  # pro  -> https://pro-api.coingecko.com/api/v3  + x-cg-pro-api-key   (paid)
+  # Required operational config, not a feature toggle: the tiers are not
+  # interchangeable and the key format doesn't reveal which one you hold, so a
+  # mismatch here 400s every price call — which shows up as blank coin symbols
+  # and missing price snapshots, not as an obvious config error. Absent => demo.
+  plan: demo
+
+farcaster:
+  # Where the wallet-ownership check reads a Farcaster account's client wallet
+  # (the verification labeled warpcastWallet). A mini app signs with that
+  # wallet, and this read lets the API issue a voucher for it when Privy has
+  # not linked it.
+  # Absent => the public Farcaster client API.
+  api_base_url: https://api.farcaster.xyz
+
+push:
+  # Web Push (RFC 8291/8292) — the browser notifications for a new joinable
+  # league, a won or lost match, and a finished league. The PUBLIC half of the
+  # VAPID pair lives here because it is not a secret: every browser needs it as
+  # `applicationServerKey` to subscribe, and GET /notifications/push serves it
+  # unauthenticated. Its private half is secrets.yaml's `vapid_private_key`.
+  #
+  # DORMANT BY DEFAULT: leave both empty (the state of local dev and CI) and no
+  # push dispatcher is constructed at all — notifications still land in the
+  # in-app inbox, exactly as they did before push existed, and the web client
+  # hides the whole push section rather than offering a switch that can't work.
+  #
+  # Generate a pair (either tool produces the same unpadded-base64url shape):
+  #   npx web-push generate-vapid-keys
+  #   openssl ecparam -name prime256v1 -genkey -noout -out vapid.pem   # then export the raw scalar + point
+  # Both halves are cross-checked at boot; a mismatched pair refuses to enable
+  # push rather than signing every message under an identity no push service
+  # accepts.
+  #
+  # ROTATING THIS KEY INVALIDATES EVERY EXISTING SUBSCRIPTION. A browser's
+  # subscription is bound to the applicationServerKey it was created with, so
+  # after a rotation every user must re-grant permission. Treat it as permanent.
+  vapid_public_key: ""
+  # RFC 8292 `sub` claim — a mailto: or https: URL a push service operator can
+  # use to contact you about your traffic. Required whenever a key is set;
+  # push services reject tokens without one.
+  vapid_subject: ""     # e.g. "mailto:ops@league.fun"
+
+telegram:
+  # The group-announcement bot: posts "a new league is joinable" to every
+  # Telegram group chat it has been added to. Auto-discovers its audience —
+  # there is no chat id to configure here, or anywhere: the bot learns which
+  # groups it's in from Telegram's own my_chat_member webhook event, and
+  # forgets a group the moment it's removed. See docs/KEYS.md and
+  # docs/DEPLOY-RUNBOOK.md for BotFather setup.
+  #
+  # Both fields here are non-secret — the bot token and webhook secret that
+  # actually authenticate are secrets.yaml's telegram_bot_token and
+  # telegram_webhook_secret.
+  #
+  # DORMANT BY DEFAULT: leave telegram_bot_token empty (secrets.yaml) and no
+  # dispatcher is constructed — league_published stays exactly as it behaves
+  # today (in-app inbox + web push, no Telegram).
+  #
+  # The full public URL Telegram should POST updates to. Registered
+  # automatically at every API boot (idempotent — safe to leave set across
+  # restarts and redeploys).
+  webhook_url: ""     # e.g. "https://test-api.league.fun/telegram/webhook"
+  # This deployment's public web origin, used only to build the "join" link
+  # inside an announcement. Omit it and announcements still send, just
+  # without a link.
+  web_app_url: ""     # e.g. "https://test.league.fun"
+
+discord:
+  # Public application ID from the Discord Developer Portal. The bot stays off
+  # until this and secrets.yaml's discord_bot_token are both set.
+  app_id: ""
+  api_base_url: "https://discord.com/api/v10"
+  min_account_age_days: 30
+  # The League.fun community server ID. The Reward Hub "Join the Discord"
+  # quest checks membership here. Empty leaves the quest unavailable. The bot
+  # must be a member of this server.
+  community_guild_id: ""
+
+# The invite funding check (docs/DECISIONS.md, 2026-11-21). A funding source in
+# this list, such as an exchange hot wallet, voids no invite reward.
+invites:
+  shared_funders: []
+
+# How often the scheduler searches X for a new League.fun post for the repost
+# quest (docs/DECISIONS.md, 2026-12-02). A whole number of 15 minutes; empty
+# means 15m. The poll runs only with twitterapi_io_api_key set.
+repost:
+  poll_interval: 15m
+
+admin:
+  # Label for this deployment in an operator's authenticator app
+  # (docs/ADMIN_AUTH.md). Unset => "League.fun Admin".
+  #
+  # SET IT TO SOMETHING ENVIRONMENT-SPECIFIC on every deployment that is not
+  # production. The issuer plus the admin's email are all an authenticator
+  # shows; two deployments sharing a label produce two indistinguishable
+  # entries for one operator. Baked into the QR at enrolment, so changing it
+  # later does not relabel anyone already enrolled.
+  totp_issuer: ""      # e.g. "League.fun Admin (test)"
+
+signer:
+  # The Base signer's runway, in transactions it can still pay for at the live
+  # gas price (issue #244). Below a threshold the scheduler sends a Sentry
+  # event that deploy/sentry/provision.sh routes to email, and the admin panel
+  # shows the level. 0 means the default. `runway_critical_operations` must be
+  # below `runway_warn_operations`, so a warn below 10 needs an explicit critical. The runway leaves out Base's L1
+  # data fee, so keep critical well above a handful of operations.
+  runway_warn_operations: 50
+  runway_critical_operations: 10
+
+settlement:
+  # Merkle settlement for Base leagues created in Merkle mode, and the Solana
+  # deployments. Everything here is OFF while it is empty.
+  #
+  # Where each prize or refund list is copied as a JSON file. The publish
+  # transaction carries the file's keccak256, so anyone can rebuild every proof.
+  # Name a directory OR an R2 bucket, never both. R2 reads r2_access_key_id and
+  # r2_secret_access_key from secrets.yaml. A deploy fills the R2 keys itself
+  # (docs/DEPLOY-RUNBOOK.md §4). Publishing is off while neither is named.
+  prize_files:
+    directory: ""
+    r2_endpoint: ""        # https://<account id>.r2.cloudflarestorage.com
+    r2_bucket: ""
+    public_url: ""         # https origin anyone reads the R2 files from; required with R2
+  # The first Base block that can hold a Merkle league: the block of the
+  # Gateway upgrade that enabled them. A refund list reads the league's join
+  # and sponsorship logs from here.
+  base_history_from_block: 0
+  # One entry per Solana program deployment this box keeps. Every address is
+  # base58. secrets.yaml's solana_rpc_url is the cluster endpoint, and the
+  # event reader refuses to read when that cluster's genesis hash is not genesis_hash.
+  solana: []
+  #  - key: "solana-devnet"                # registry key of the chain_deployments row
+  #    genesis_hash: "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG"
+  #    program: "REPLACE_ME"               # program ID
+  #    config: "REPLACE_ME"                # the program's Config account
+  #    payment_mint: "REPLACE_ME"          # USDC mint
+  #    token_program: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+  #    treasury_vault: "REPLACE_ME"
+  #    fee_destination: "REPLACE_ME"
+  #    voucher_signer: "REPLACE_ME"        # the Config's current voucher signer
+  #    protocol_fee_bps: 500
+  #    start_slot: 0                       # the first slot the event reader scans
+  #    lookup_tables: ["REPLACE_ME"]       # the deployment's address lookup table
+  #    rent_vault_alert_lamports: 1000000000  # alert below this rent vault balance; 0 means 1 SOL
+
+# How pages name each chain this box runs, and where they link into its
+# explorer. key is the CAIP-2 chain key: eip155:<chain id>, or solana: and the
+# first 32 characters of the cluster's genesis hash. {} is where the hash or
+# address goes; an empty template shows no link. A chain with no entry shows
+# its key.
+chains: []
+#  - key: "eip155:8453"
+#    name: "Base"
+#    explorer_tx: "https://basescan.org/tx/{}"
+#    explorer_address: "https://basescan.org/address/{}"
+#  - key: "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1"
+#    name: "Solana devnet"
+#    explorer_tx: "https://explorer.solana.com/tx/{}?cluster=devnet"
+#    explorer_address: "https://explorer.solana.com/address/{}?cluster=devnet"
+
+# Enable only after the card activation checklist passes.
+card:
+  enabled: false
+  is_testnet: true
+  return_url: ""       # https URL Aurea has registered, e.g. https://league.fun/wallet
+  client_ip_header: "" # e.g. CF-Connecting-IP, only behind a firewall that admits the proxy alone

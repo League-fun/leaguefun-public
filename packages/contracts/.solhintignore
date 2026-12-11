@@ -1,0 +1,7 @@
+# Vendored libraries (OpenZeppelin, forge-std) — not our code to lint.
+lib/
+# Test harness + mocks (incl. the intentionally-malicious ReentrantERC20). The
+# lint gate is about production sources under src/ only.
+test/
+# Foundry deploy/ops scripts.
+script/

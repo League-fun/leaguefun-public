@@ -1,0 +1,46 @@
+{
+  "version": "1.0",
+  "chainId": "8453",
+  "createdAt": 0,
+  "meta": {
+    "name": "Sponsor a League.fun league",
+    "description": "Batch: approve USDC to the Gateway, then sponsorLeague. Replace the placeholder addresses, the leagueId, and both amount fields (atomic USDC, 6 decimals: 50 USDC = 50000000) before loading in the Safe Transaction Builder.",
+    "txBuilderVersion": "1.16.5"
+  },
+  "transactions": [
+    {
+      "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "value": "0",
+      "data": null,
+      "contractMethod": {
+        "inputs": [
+          { "internalType": "address", "name": "spender", "type": "address" },
+          { "internalType": "uint256", "name": "amount", "type": "uint256" }
+        ],
+        "name": "approve",
+        "payable": false
+      },
+      "contractInputsValues": {
+        "spender": "0xc62D6349D3564BD06acE93F1c1Ab6De30eDd85EB",
+        "amount": "50000000"
+      }
+    },
+    {
+      "to": "0xc62D6349D3564BD06acE93F1c1Ab6De30eDd85EB",
+      "value": "0",
+      "data": null,
+      "contractMethod": {
+        "inputs": [
+          { "internalType": "uint256", "name": "leagueId", "type": "uint256" },
+          { "internalType": "uint256", "name": "amount", "type": "uint256" }
+        ],
+        "name": "sponsorLeague",
+        "payable": false
+      },
+      "contractInputsValues": {
+        "leagueId": "1",
+        "amount": "50000000"
+      }
+    }
+  ]
+}

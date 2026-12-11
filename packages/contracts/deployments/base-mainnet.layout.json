@@ -1,0 +1,22 @@
+{
+  "_comment": "Storage layout of the LIVE Base mainnet Gateway implementation 0x07B84003c16218903385dfe6Be7F82e618a7038C, from forge inspect on src/Gateway.sol at 1cc31e27 with foundry.toml's settings. Slots 0-15 are the prior implementation's layout (0x3830b30c3930fbFDFE6f211Fbb2ECc194a0021e6), unchanged; the 2026-10-22 upgrade appended slots 16-18. This is the append-only baseline: any new implementation's layout MUST begin with exactly these entries, in this order, at these slots/offsets/types. Enforced by script/ops/check-layout.sh. _pendingUpgrade is a struct spanning slots 8-10.",
+  "storage": [
+    { "slot": "0", "offset": 0, "type": "uint256", "label": "_nextLeagueId" },
+    { "slot": "1", "offset": 0, "type": "mapping(uint256 => struct IGateway.League)", "label": "_leagues" },
+    { "slot": "2", "offset": 0, "type": "mapping(uint256 => mapping(address => bool))", "label": "_playerInLeague" },
+    { "slot": "3", "offset": 0, "type": "mapping(address => uint256)", "label": "_claimables" },
+    { "slot": "4", "offset": 0, "type": "mapping(address => uint256)", "label": "_nonces" },
+    { "slot": "5", "offset": 0, "type": "address", "label": "_feeRecipient" },
+    { "slot": "6", "offset": 0, "type": "contract IERC20", "label": "_paymentToken" },
+    { "slot": "7", "offset": 0, "type": "uint256", "label": "_proPrice" },
+    { "slot": "8", "offset": 0, "type": "struct Gateway.UpgradeProposal", "label": "_pendingUpgrade" },
+    { "slot": "11", "offset": 0, "type": "mapping(address => uint256)", "label": "_referralClaimable" },
+    { "slot": "12", "offset": 0, "type": "uint256", "label": "_referralPool" },
+    { "slot": "13", "offset": 0, "type": "uint256", "label": "_totalClaimable" },
+    { "slot": "14", "offset": 0, "type": "uint256", "label": "_activePrizepool" },
+    { "slot": "15", "offset": 0, "type": "mapping(uint256 => mapping(address => uint256))", "label": "_contribution" },
+    { "slot": "16", "offset": 0, "type": "uint256", "label": "_merkleLiability" },
+    { "slot": "17", "offset": 0, "type": "mapping(uint256 => struct IGateway.MerkleLeague)", "label": "_merkleLeagues" },
+    { "slot": "18", "offset": 0, "type": "mapping(uint256 => mapping(uint256 => uint256))", "label": "_settlementClaimed" }
+  ]
+}
